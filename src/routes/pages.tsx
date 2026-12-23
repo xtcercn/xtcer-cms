@@ -877,11 +877,23 @@ pages.get('/theme.css', async (c) => {
 })
 
 pages.get('/sitemap.xml', async (c) => {
-  const [postsRes, tagsRes, dealsRes] = await Promise.all([
-    safeQuery(() => listSitemapPosts(c.env), [], 'sitemap:posts'),
-    safeQuery(() => getTagStats(c.env), { tags: [], totalItems: 0, updatedAt: '' }, 'sitemap:tags'),
-    safeQuery(() => listDealSitemap(c.env), [], 'sitemap:deals'),
-  ])
+  const load = () =>
+    Promise.all([
+      safeQuery(() => listSitemapPosts(c.env), [], 'sitemap:posts'),
+      safeQuery(() => getTagStats(c.env), { tags: [], totalItems: 0, updatedAt: '' }, 'sitemap:tags'),
+      safeQuery(() => listDealSitemap(c.env), [], 'sitemap:deals'),
+    ])
+  let [postsRes, tagsRes, dealsRes] = await load()
+  if (postsRes.degraded || tagsRes.degraded || dealsRes.degraded) {
+    // D1 transient failure: retry once; never serve/cache a truncated sitemap
+    ;[postsRes, tagsRes, dealsRes] = await load()
+  }
+  if (postsRes.degraded || dealsRes.degraded) {
+    return new Response('sitemap temporarily unavailable', {
+      status: 503,
+      headers: { 'Cache-Control': 'no-store', 'Retry-After': '300' },
+    })
+  }
 
   const staticPaths = [
     { path: '', freq: 'daily', prio: '1.0' },
@@ -908,7 +920,10 @@ ${postsRes.data.map((p) => `  <url><loc>${SITE_URL}/posts/${xmlEscape(p.id)}</lo
 </urlset>`
 
   return new Response(xml, {
-    headers: { 'Content-Type': 'application/xml; charset=utf-8' },
+    headers: {
+      'Content-Type': 'application/xml; charset=utf-8',
+      'Cache-Control': 'public, max-age=600, s-maxage=3600, stale-while-revalidate=86400',
+    },
   })
 })
 
