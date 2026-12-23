@@ -1387,6 +1387,20 @@ button, input, textarea, select {
    2026-12-24 从 Worker 注入层合并：移动端底部 / deals 搜索 / 命令面板搜索按钮 / xfree 入口
    ============================================================================ */
 .xt-xfree-pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid var(--border);border-radius:999px;background:var(--bg-subtle);color:inherit;text-decoration:none;font-size:14px}
+/* xfree.cloud 入口：顶导航高亮 + 移动端顶栏胶囊 + 抽屉整行（2026-12-24 cen：页脚太不起眼） */
+.xt-nav-xfree{color:var(--green-text);font-weight:600;background:color-mix(in srgb,var(--green-text) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green-text) 38%,transparent)}
+.xt-nav-xfree .xt-nav-ico{opacity:1;color:var(--green-text)}
+.xt-nav-xfree .xt-nav-ext{opacity:.65;flex-shrink:0}
+.xt-nav-xfree:hover{color:var(--green-text);background:color-mix(in srgb,var(--green-text) 20%,transparent)}
+.xt-nav-xfree:hover .xt-nav-ico{color:var(--green-text)}
+.xt-xfree-mobile{display:none;align-items:center;gap:0.35rem;height:2.15rem;padding:0 0.8rem;border-radius:999px;border:1px solid color-mix(in srgb,var(--green-text) 45%,transparent);background:color-mix(in srgb,var(--green-text) 13%,transparent);color:var(--green-text);font-size:0.8rem;font-weight:700;white-space:nowrap}
+.xt-drawer-xfree{display:flex;align-items:center;gap:0.55rem;min-height:48px;padding:0.65rem 0.9rem;margin-bottom:0.65rem;border-radius:14px;border:1px solid color-mix(in srgb,var(--green-text) 42%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--green-text) 16%,transparent),color-mix(in srgb,var(--cyan-text) 10%,transparent));color:var(--green-text)}
+.xt-drawer-xfree-main{font-weight:700;font-size:0.95rem;color:var(--text)}
+.xt-drawer-xfree-sub{font-size:0.75rem;opacity:.75}
+.xt-drawer-xfree-ext{margin-left:auto;opacity:.7}
+@media (max-width:1180px){.xt-nav-link{padding:0 0.58rem}.xt-search-text{display:none}}
+@media (max-width:840px){.xt-xfree-mobile{display:inline-flex}}
+@media (max-width:640px){.xt-account-pill{display:none}.xt-xfree-mobile{min-height:40px;padding:0 0.72rem}}
 .xt-deals-search{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
 .xt-deals-search input{flex:1;min-width:200px;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg-subtle);color:inherit;font-size:15px}
 .xt-deals-search button{height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--border);background:var(--bg-subtle);color:inherit;font-size:15px;cursor:pointer}

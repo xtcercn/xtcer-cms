@@ -171,22 +171,53 @@ export const SiteHeader: FC<{ active?: NavKey }> = ({ active = 'none' }) => (
 
       <nav class="xt-nav" aria-label="主导航">
         {NAV_ITEMS.map((item) => (
-          <a
-            href={item.href}
-            data-track={`nav:${item.href}`}
-            data-track-kind="nav"
-            data-track-label={item.label}
-            class={`xt-nav-link${active === item.key ? ' active' : ''}`}
-            aria-current={active === item.key ? 'page' : undefined}
-          >
-            <NavIcon name={item.key} />
-            <span>{item.label}</span>
-            {item.badge && <span class="xt-nav-badge">{item.badge}</span>}
-          </a>
+          <>
+            <a
+              href={item.href}
+              data-track={`nav:${item.href}`}
+              data-track-kind="nav"
+              data-track-label={item.label}
+              class={`xt-nav-link${active === item.key ? ' active' : ''}`}
+              aria-current={active === item.key ? 'page' : undefined}
+            >
+              <NavIcon name={item.key} />
+              <span>{item.label}</span>
+              {item.badge && <span class="xt-nav-badge">{item.badge}</span>}
+            </a>
+            {item.key === 'deals' && (
+              <a
+                href="https://xfree.cloud"
+                target="_blank"
+                rel="noopener"
+                data-track="nav:xfree"
+                data-track-kind="nav"
+                data-track-label="免费额度雷达"
+                class="xt-nav-link xt-nav-xfree"
+                title="免费额度雷达 · 副站 xfree.cloud"
+              >
+                <Icon name="radar" size={14} class="xt-nav-ico" />
+                <span>免费额度雷达</span>
+                <Icon name="arrow-up-right" size={11} class="xt-nav-ext" />
+              </a>
+            )}
+          </>
         ))}
       </nav>
 
       <div class="xt-header-actions">
+        <a
+          href="https://xfree.cloud"
+          target="_blank"
+          rel="noopener"
+          data-track="nav:xfree-mobile"
+          data-track-kind="nav"
+          data-track-label="免费额度雷达"
+          class="xt-xfree-mobile"
+          title="免费额度雷达 · 副站 xfree.cloud"
+        >
+          <Icon name="radar" size={15} />
+          <span>额度雷达</span>
+        </a>
         <button type="button" class="xt-search-trigger" data-open-search aria-label="全局搜索">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="11" cy="11" r="8" />
@@ -233,6 +264,20 @@ export const SiteHeader: FC<{ active?: NavKey }> = ({ active = 'none' }) => (
     </div>
 
     <div class="xt-mobile-drawer" id="mobile-nav-drawer">
+      <a
+        href="https://xfree.cloud"
+        target="_blank"
+        rel="noopener"
+        data-track="nav:xfree-drawer"
+        data-track-kind="nav"
+        data-track-label="免费额度雷达"
+        class="xt-drawer-xfree"
+      >
+        <Icon name="radar" size={18} />
+        <span class="xt-drawer-xfree-main">免费额度雷达</span>
+        <span class="xt-drawer-xfree-sub">副站 · xfree.cloud</span>
+        <Icon name="arrow-up-right" size={14} class="xt-drawer-xfree-ext" />
+      </a>
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
         {NAV_ITEMS.map((item) => (
           <a
@@ -257,6 +302,7 @@ export const SiteFooter: FC = () => (
   <footer class="mt-auto border-t border-[var(--border)] bg-[var(--bg-subtle)]">
     <div class="container-xt" id="xt-xfree-entry" style="padding-top:18px;padding-bottom:2px">
       <a href="https://xfree.cloud" target="_blank" rel="noopener" title="免费额度雷达" class="xt-xfree-pill">
+        <Icon name="radar" size={16} />
         <span style="font-weight:700">免费额度雷达</span>
         <span style="opacity:.65;font-size:12px">副站 · xfree.cloud</span>
         <Icon name="arrow-up-right" size={12} />
