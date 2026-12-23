@@ -42,6 +42,7 @@ import {
   listPostsByAnyTag,
   listPostsByTag,
   listPostsPageLite,
+  searchDeals,
   listRecentFeeds,
   listRecentPosts,
   listSitemapPosts,
@@ -250,13 +251,26 @@ pages.get('/deals', async (c) => {
     festivalCounts[f.id] = mainDeals.filter((d) => dealMatchesFestival(d, f)).length
   }
 
-  const searchTerms = searchQuery ? [searchQuery.toLowerCase(), ...searchExpanded] : []
-  const dealMatchesSearch = (d: (typeof deals)[number]) => {
-    const hay = `${d.provider} ${d.product} ${d.notes || ''} ${d.category} ${d.price || ''}`.toLowerCase()
-    return searchTerms.some((t) => hay.includes(t))
+  // 搜索走 SQL（listDeals 有 2000 条上限，靠后条目如 5sim 会被截断搜不到）
+  let searchDealsList: typeof deals = []
+  if (searchQuery) {
+    const terms = [searchQuery, ...searchExpanded]
+    const found = await Promise.all(
+      terms.map((t) => safeQuery(() => searchDeals(t, 50, 0, false, c.env), { rows: [] as any[], hasMore: false }, 'deals:search')),
+    )
+    const byId = new Map<string, (typeof deals)[number]>()
+    for (const f of found) {
+      for (const d of f.data.rows) {
+        if (!byId.has(d.id)) {
+          const curation = resolveCuration(d.provider, d.product)
+          byId.set(d.id, { ...d, curation, freebie: resolveFreebie(d, curation) })
+        }
+      }
+    }
+    searchDealsList = [...byId.values()]
   }
   const baseList = searchQuery
-    ? deals.filter(dealMatchesSearch)
+    ? searchDealsList
     : isReferenceTab
     ? referenceDeals
     : isFestivalTab
