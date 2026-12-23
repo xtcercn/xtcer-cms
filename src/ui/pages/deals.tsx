@@ -32,6 +32,8 @@ export interface DealsPageProps {
   saltReady: boolean
   schema: Record<string, any>
   makeUrl: (overrides?: { view?: string; sort?: string; f?: string; cat?: string; page?: number }) => string
+  searchQuery?: string
+  searchExpanded?: string[]
   degraded?: boolean
 }
 
@@ -46,7 +48,7 @@ export const DealsPage: FC<DealsPageProps> = (props) => {
   const {
     view, sort, sortHint, freeTab, cat, isReferenceTab, isFestivalTab, festivalMeta,
     festivalCounts, freeTabs, categories, groupedSections, pageItems, page, totalPages,
-    total, pageSize, likeCounts, likesEnabled, saltReady, schema, makeUrl, degraded,
+    total, pageSize, likeCounts, likesEnabled, saltReady, schema, makeUrl, degraded, searchQuery = '', searchExpanded = [],
   } = props
 
   const pageTitle = page > 1 ? `免费福利 第 ${page} 页 - XTcer` : '免费福利 · 云服务免费额度 - XTcer'
@@ -58,6 +60,7 @@ export const DealsPage: FC<DealsPageProps> = (props) => {
       title={pageTitle}
       description="精选 0 元可领的云服务器、免费额度、AI Token 与限时试用，按领取难度与支付友好度排序。"
       canonicalPath="/deals"
+      noIndex={!!searchQuery}
       schema={schema}
       degraded={degraded}
     >
@@ -74,6 +77,26 @@ export const DealsPage: FC<DealsPageProps> = (props) => {
             共筛选出 <strong class="text-[var(--text)]">{total}</strong> 条有效资源
           </div>
         </header>
+
+        <form class="xt-deals-search" method="get" action="/deals" role="search">
+          <input type="search" name="q" value={searchQuery} placeholder="搜索福利：5sim / 接码 / 免费 API…" aria-label="搜索福利" enterkeyhint="search" />
+          <button type="submit">搜索</button>
+          {searchQuery && <a href="/deals" style="align-self:center;font-size:14px">清除</a>}
+        </form>
+        {searchQuery && (
+          <section class="xt-search-results" id="xt-search-results">
+            <h2>搜索「{searchQuery}」</h2>
+            <div class="xt-sr-meta">
+              共 {total} 条福利结果{searchExpanded.length ? `（含同义词扩展：${searchExpanded.join('、')}）` : ''}
+            </div>
+            {total === 0 && (
+              <p>
+                没有找到「{searchQuery}」相关福利，试试：<a href="/deals?q=%E6%8E%A5%E7%A0%81">接码</a> ·{' '}
+                <a href="/deals?q=%E5%85%8D%E8%B4%B9">免费</a> · <a href="/deals?q=api">API</a>
+              </p>
+            )}
+          </section>
+        )}
 
         <FestivalBanner />
 

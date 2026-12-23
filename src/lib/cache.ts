@@ -96,8 +96,7 @@ export function invalidateMemory(...prefixes: string[]): number {
 const ALLOWED_QUERY_PARAMS: Array<{ match: (path: string) => boolean; params: readonly string[] }> = [
   { match: (p) => p === '/posts', params: ['page'] },
   { match: (p) => p === '/feeds', params: ['type', 'page'] },
-  { match: (p) => p === '/deals', params: ['view', 'sort', 'f', 'cat', 'page'] },
-  { match: (p) => p === '/api/search', params: ['q', 'type', 'page', 'limit', 'sort', 'order', 'format'] },
+  { match: (p) => p === '/deals', params: ['view', 'sort', 'f', 'cat', 'page', 'q'] },
 ]
 
 export function normalizeCacheUrl(rawUrl: URL): string {
@@ -132,14 +131,13 @@ export function edgePolicyFor(path: string): EdgePolicy | null {
     path === '/account' ||
     path === '/admin' ||
     path.startsWith('/admin/') ||
-    (path.startsWith('/api/') && path !== '/api/search')
+    path.startsWith('/api/')
   ) {
     return null
   }
   if (path === '/sitemap.xml') return { freshSec: 21600, staleSec: 86400 }
   if (path === '/rss.xml') return { freshSec: 3600, staleSec: 86400 }
   if (path === '/theme.css') return { freshSec: 120, staleSec: 3600 }
-  if (path === '/api/search') return { freshSec: 300, staleSec: 3600 }
   if (path.startsWith('/tags')) return { freshSec: 3600, staleSec: 86400, cacheRedirects: true }
   if (/^\/posts\/[^/]+$/.test(path)) return { freshSec: 3600, staleSec: 86400 }
   if (path.startsWith('/s/')) return { freshSec: 600, staleSec: 86400 }
@@ -179,7 +177,7 @@ export async function withEdgeCache(
     const headers = new Headers(res.headers)
     headers.set('X-XTcer-Cache', 'BYPASS')
     if (res.status === 200 && headers.get('X-XTcer-Degraded') !== '1' && !headers.has('Cache-Control')) {
-      headers.set('Cache-Control', `public, s-maxage=${policy.freshSec}, stale-while-revalidate=${policy.staleSec}`)
+      headers.set('Cache-Control', `public, max-age=0, must-revalidate, s-maxage=${policy.freshSec}, stale-while-revalidate=${policy.staleSec}`)
     }
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers })
   }
@@ -216,7 +214,7 @@ export async function withEdgeCache(
         const isFresh = freshUntil === 0 || Date.now() < freshUntil
         const headers = new Headers(hit.headers)
         headers.delete('X-XTcer-Fresh-Until')
-        headers.set('Cache-Control', `public, s-maxage=${policy.freshSec}, stale-while-revalidate=${policy.staleSec}`)
+        headers.set('Cache-Control', `public, max-age=0, must-revalidate, s-maxage=${policy.freshSec}, stale-while-revalidate=${policy.staleSec}`)
 
         if (isFresh) {
           stats.edgeHits++
@@ -284,7 +282,7 @@ export async function withEdgeCache(
   }
 
   if (res.status === 200) {
-    headers.set('Cache-Control', `public, s-maxage=${policy.freshSec}, stale-while-revalidate=${policy.staleSec}`)
+    headers.set('Cache-Control', `public, max-age=0, must-revalidate, s-maxage=${policy.freshSec}, stale-while-revalidate=${policy.staleSec}`)
     const buf = await res.arrayBuffer()
     if (waitUntil) {
       const putHeaders = new Headers(headers)

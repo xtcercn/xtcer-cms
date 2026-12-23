@@ -245,6 +245,13 @@ export const SiteHeader: FC<{ active?: NavKey }> = ({ active = 'none' }) => (
 
 export const SiteFooter: FC = () => (
   <footer class="mt-auto border-t border-[var(--border)] bg-[var(--bg-subtle)]">
+    <div class="container-xt" id="xt-xfree-entry" style="padding-top:18px;padding-bottom:2px">
+      <a href="https://xfree.cloud" target="_blank" rel="noopener" title="免费额度雷达" class="xt-xfree-pill">
+        <span style="font-weight:700">免费额度雷达</span>
+        <span style="opacity:.65;font-size:12px">副站 · xfree.cloud</span>
+        <span aria-hidden="true" style="opacity:.65">↗</span>
+      </a>
+    </div>
     <div class="container-xt py-10">
       <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-[var(--border)]">
         <div class="md:col-span-5">
@@ -316,7 +323,9 @@ export const CommandPalette: FC = () => (
           placeholder="搜索文章、安全情报、免费云服务福利…"
           autocomplete="off"
           spellcheck={false}
+          enterkeyhint="search"
         />
+        <button type="button" id="xt-cmd-search-btn" aria-label="搜索">搜索</button>
         <kbd class="xt-kbd">ESC</kbd>
       </div>
 

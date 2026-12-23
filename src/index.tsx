@@ -39,6 +39,11 @@ function safeExecCtx(c: { executionCtx: any }) {
 // 1. 全站安全头、HMAC 后台会话预校验 & 防 pages.dev 重复收录
 app.use('*', async (c, next) => {
   const url = new URL(c.req.url)
+  // www 统一 301 到裸域（DNS 指向本站后即生效；无 www 记录时不影响现状）
+  if (url.hostname === 'www.xtcer.cn') {
+    url.hostname = 'xtcer.cn'
+    return c.redirect(url.toString(), 301)
+  }
   const adminBase = resolveAdminPath(c.env)
   c.set('adminBase', adminBase)
 
@@ -76,7 +81,13 @@ app.use('*', async (c, next) => {
   c.res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
   c.res.headers.set('X-Frame-Options', 'SAMEORIGIN')
   c.res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
-  c.res.headers.set('Content-Security-Policy', "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'")
+  // script-src 进源码（原 Worker 注入）：self + CF beacon + 主题内联脚本 hash。
+  // 改 Layout.tsx THEME_INIT_SCRIPT 时必须同步更新此 hash。
+  c.res.headers.set(
+    'Content-Security-Policy',
+    "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'; " +
+      "script-src 'self' https://static.cloudflareinsights.com 'sha256-d7KgNl2mBp6GLuQyy0j1bbJ2vHytqiy0bsPcSZukmng='",
+  )
   if (url.hostname.endsWith('.pages.dev')) {
     c.res.headers.set('X-Robots-Tag', 'noindex, nofollow')
   }

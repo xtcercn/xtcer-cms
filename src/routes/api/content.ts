@@ -42,6 +42,7 @@ import {
   upsertFeed,
 } from '../../lib/store'
 import { json } from '../../lib/http'
+import { synonymQueries } from '../../lib/search-synonyms'
 
 const api = new Hono<AppConfig>()
 
@@ -558,7 +559,7 @@ api.delete('/links/:id', async (c) => {
   }
 })
 
-// ---------------------------------------------------------------- Search (边缘缓存 + 无冗余 COUNT)
+// ---------------------------------------------------------------- Search (同义词扩展 + no-store，防 stale 空结果)
 
 function calcRelevance(query: string, title = '', content = ''): number {
   const q = query.toLowerCase()
@@ -585,19 +586,22 @@ api.get('/search', async (c) => {
   const order = c.req.query('order') || 'desc'
 
   if (!q || q.length < 2 || q === '*') {
-    return json({ results: [], total: 0, page: 1, limit, query: q })
+    return new Response(JSON.stringify({ results: [], total: 0, page: 1, limit, query: q }), {
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+    })
   }
 
-  const offset = (page - 1) * limit
   const types = typeParam ? typeParam.split(',').filter(Boolean) : ['post', 'feed', 'deal']
   const ascOrder = order === 'asc'
-  const perTypeLimit = Math.min(limit, types.length > 1 ? 8 : limit)
+  // 同义词扩展时每词多取一些再合并去重（原 Worker 注入逻辑，2026-12-24 合并进源码）
+  const expanded = synonymQueries(q)
+  const perTypeLimit = expanded.length ? 50 : Math.min(limit, types.length > 1 ? 8 : limit)
 
-  try {
+  const runSearch = async (query: string): Promise<any[]> => {
     const tasks: Promise<any[]>[] = []
     if (types.includes('post')) {
       tasks.push(
-        searchPosts(q, perTypeLimit, offset, ascOrder, c.env).then(({ rows }) =>
+        searchPosts(query, perTypeLimit, 0, ascOrder, c.env).then(({ rows }) =>
           rows.map((p) => ({
             type: 'post',
             id: p.id,
@@ -607,14 +611,14 @@ api.get('/search', async (c) => {
             time: p.created_at,
             views: p.views || 0,
             tags: p.tags || [],
-            relevance: calcRelevance(q, p.title, p.summary || p.content || ''),
+            relevance: calcRelevance(query, p.title, p.summary || p.content || ''),
           })),
         ),
       )
     }
     if (types.includes('feed')) {
       tasks.push(
-        searchFeeds(q, perTypeLimit, offset, ascOrder, c.env).then(({ rows }) =>
+        searchFeeds(query, perTypeLimit, 0, ascOrder, c.env).then(({ rows }) =>
           rows.map((f) => ({
             type: 'feed',
             id: f.id,
@@ -625,14 +629,14 @@ api.get('/search', async (c) => {
             feed_type: f.feed_type,
             priority: f.priority ?? undefined,
             tags: f.tags || [],
-            relevance: calcRelevance(q, f.title, f.summary || ''),
+            relevance: calcRelevance(query, f.title, f.summary || ''),
           })),
         ),
       )
     }
     if (types.includes('deal')) {
       tasks.push(
-        searchDeals(q, perTypeLimit, offset, ascOrder, c.env).then(({ rows }) =>
+        searchDeals(query, perTypeLimit, 0, ascOrder, c.env).then(({ rows }) =>
           rows.map((d) => ({
             type: 'deal',
             id: d.id,
@@ -643,14 +647,22 @@ api.get('/search', async (c) => {
             price: d.price,
             price_cny: d.price_cny,
             category: d.category,
-            relevance: calcRelevance(q, `${d.provider} ${d.product}`, d.notes || ''),
+            relevance: calcRelevance(query, `${d.provider} ${d.product}`, d.notes || ''),
           })),
         ),
       )
     }
+    return (await Promise.all(tasks)).flat()
+  }
 
-    const parts = await Promise.all(tasks)
-    const results = parts.flat()
+  try {
+    const parts = await Promise.all([runSearch(q), ...expanded.map(runSearch)])
+    const seen = new Map<string, any>()
+    for (const r of parts.flat()) {
+      const k = `${r.type}:${r.id}`
+      if (!seen.has(k) || (r.relevance || 0) > (seen.get(k).relevance || 0)) seen.set(k, r)
+    }
+    const results = [...seen.values()]
     if (sort === 'time') {
       results.sort((a, b) => {
         const ta = a.time ? Date.parse(a.time) : 0
@@ -661,13 +673,15 @@ api.get('/search', async (c) => {
       results.sort((a, b) => (ascOrder ? a.relevance - b.relevance : b.relevance - a.relevance))
     }
 
-    const sliced = results.slice(0, limit)
+    const offset = (page - 1) * limit
+    const sliced = results.slice(offset, offset + limit)
     return new Response(
-      JSON.stringify({ results: sliced, total: sliced.length, page, limit, query: q, type: types }),
+      JSON.stringify({ results: sliced, total: results.length, page, limit, query: q, type: types, expanded }),
       {
         headers: {
           'Content-Type': 'application/json; charset=utf-8',
-          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=1800',
+          // 搜索结果绝不缓存：新收录条目必须立刻可搜（曾因 s-maxage 吃到空结果）
+          'Cache-Control': 'no-store',
         },
       },
     )

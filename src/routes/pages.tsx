@@ -20,6 +20,7 @@ import {
   tagSlug,
 } from '../lib/content'
 import { catLabel } from '../lib/deal-categories'
+import { synonymQueries } from '../lib/search-synonyms'
 import { FREEBIE_META, resolveFreebie, type FreebieKind } from '../lib/freebie'
 import { resolveSalt } from '../lib/interactions'
 import { monthlyCny } from '../lib/price.mjs'
@@ -210,6 +211,8 @@ pages.get('/deals', async (c) => {
   const sort = pick(c.req.query('sort'), SORTS, 'difficulty')
   const freeTab = pick(c.req.query('f'), FREE_TABS, 'all')
   const catRaw = (c.req.query('cat') || '').trim()
+  const searchQuery = (c.req.query('q') || '').trim().slice(0, 64)
+  const searchExpanded = searchQuery ? synonymQueries(searchQuery) : []
   const pageParam = parseInt(c.req.query('page') || '1', 10)
   const requestedPage = Number.isFinite(pageParam) && pageParam > 0 ? pageParam : 1
 
@@ -247,7 +250,14 @@ pages.get('/deals', async (c) => {
     festivalCounts[f.id] = mainDeals.filter((d) => dealMatchesFestival(d, f)).length
   }
 
-  const baseList = isReferenceTab
+  const searchTerms = searchQuery ? [searchQuery.toLowerCase(), ...searchExpanded] : []
+  const dealMatchesSearch = (d: (typeof deals)[number]) => {
+    const hay = `${d.provider} ${d.product} ${d.notes || ''} ${d.category} ${d.price || ''}`.toLowerCase()
+    return searchTerms.some((t) => hay.includes(t))
+  }
+  const baseList = searchQuery
+    ? deals.filter(dealMatchesSearch)
+    : isReferenceTab
     ? referenceDeals
     : isFestivalTab
       ? mainDeals.filter((d) => dealMatchesFestival(d, festivalMeta!))
@@ -268,7 +278,18 @@ pages.get('/deals', async (c) => {
   const FREE_RANK: Record<FreebieKind, number> = { full: 0, quota: 1, trial: 2 }
   const freeRank = (d: (typeof deals)[number]) => (d.freebie.kind ? FREE_RANK[d.freebie.kind] : 3)
 
+  const relevanceOf = (d: (typeof deals)[number]) => {
+    const title = `${d.provider} ${d.product}`.toLowerCase()
+    const q0 = searchQuery.toLowerCase()
+    let score = title.includes(q0) ? 60 : 0
+    for (const t of searchExpanded) if (title.includes(t)) score += 30
+    return score
+  }
   const sorted = [...filtered].sort((a, b) => {
+    if (searchQuery && sort === 'difficulty') {
+      const r = relevanceOf(b) - relevanceOf(a)
+      if (r !== 0) return r
+    }
     if (sort === 'price') return priceKey(a) - priceKey(b)
     if (sort === 'payment') return payKey(a) - payKey(b) || priceKey(a) - priceKey(b)
     if (sort === 'provider') return a.provider.localeCompare(b.provider, 'zh-Hans-CN') || priceKey(a) - priceKey(b)
@@ -296,13 +317,14 @@ pages.get('/deals', async (c) => {
     if (s !== 'difficulty') qs.set('sort', s)
     if (ft !== 'all' && ct !== 'reference') qs.set('f', ft)
     if (ct) qs.set('cat', ct)
+    if (searchQuery) qs.set('q', searchQuery)
     if (p > 1) qs.set('page', String(p))
     const str = qs.toString()
     return str ? `/deals?${str}` : '/deals'
   }
 
   const groupedSections =
-    sort === 'difficulty' && !isReferenceTab && !isFestivalTab
+    sort === 'difficulty' && !searchQuery && !isReferenceTab && !isFestivalTab
       ? (freeTab === 'paid'
           ? (['easy', 'medium', 'hard'] as Difficulty[]).map((key) => ({
               key,
@@ -354,6 +376,8 @@ pages.get('/deals', async (c) => {
       schema={schema}
       makeUrl={makeUrl}
       degraded={dealsRes.degraded}
+      searchQuery={searchQuery}
+      searchExpanded={searchExpanded}
     />,
   )
 })
@@ -588,6 +612,7 @@ pages.get('/tags/:tag', async (c) => {
 
   return c.html(
     <TagDetailPage
+      noIndex={totalCount < 3}
       tag={decodedTag}
       posts={posts}
       feeds={feeds}
@@ -724,7 +749,7 @@ pages.get('/sitemap.xml', async (c) => {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${staticPaths.map((p) => `  <url><loc>${SITE_URL}/${p.path}</loc><changefreq>${p.freq}</changefreq><priority>${p.prio}</priority></url>`).join('\n')}
 ${TOPIC_LIST.map((t) => `  <url><loc>${SITE_URL}/topics/${t.slug}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`).join('\n')}
-${tagsRes.data.tags.slice(0, 300).map((t) => `  <url><loc>${SITE_URL}/tags/${tagSlug(t.tag)}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`).join('\n')}
+${tagsRes.data.tags.filter((t) => t.count >= 3).slice(0, 300).map((t) => `  <url><loc>${SITE_URL}/tags/${tagSlug(t.tag)}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`).join('\n')}
 ${postsRes.data.map((p) => `  <url><loc>${SITE_URL}/posts/${xmlEscape(p.id)}</loc><lastmod>${new Date(p.updated_at || p.created_at).toISOString()}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`).join('\n')}
 </urlset>`
 

@@ -278,7 +278,7 @@ export const ShareFilePage: FC<{ file: FileRow }> = ({ file }) => {
               <h1 class="font-display text-xl font-bold break-all">{file.filename}</h1>
               {isImage && (
                 <div class="rounded-[var(--radius-sm)] overflow-hidden border border-[var(--border)] bg-[var(--bg-subtle)]">
-                  <img src={file.url} alt={file.filename} class="max-h-[420px] mx-auto object-contain" />
+                  <img src={file.url} alt={file.filename} loading="lazy" decoding="async" class="max-h-[420px] mx-auto object-contain" />
                 </div>
               )}
               {isVideo && <video src={file.url} controls preload="metadata" class="w-full rounded-[var(--radius-sm)] border border-[var(--border)]" />}

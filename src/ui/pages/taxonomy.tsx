@@ -100,7 +100,8 @@ export const TagDetailPage: FC<{
   feeds: FeedCardItem[]
   relatedTags: Array<[string, number]>
   countLabel: string
-}> = ({ tag, posts, feeds, relatedTags, countLabel }) => {
+  noIndex?: boolean
+}> = ({ tag, posts, feeds, relatedTags, countLabel, noIndex = false }) => {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -116,6 +117,7 @@ export const TagDetailPage: FC<{
       description={`查看 XTcer 关于「${tag}」的技术文章与前沿情报，共 ${countLabel} 条内容。`}
       canonicalPath={`/tags/${tagSlug(tag)}`}
       schema={schema}
+      noIndex={noIndex}
     >
       <div class="container-xt py-8 pb-14">
         <nav class="flex items-center gap-2 text-xs text-[var(--text-muted)] mb-5">

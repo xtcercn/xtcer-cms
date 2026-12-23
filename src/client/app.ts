@@ -115,6 +115,8 @@ function initCommandPalette() {
   let activeType = ''
   let selectedIdx = 0
   let debounceTimer = 0
+  let searchPending = false
+  let lastSearchedQuery = ''
   let currentItems: Array<{ url: string; external?: boolean }> = []
 
   const setSelected = (idx: number) => {
@@ -180,9 +182,12 @@ function initCommandPalette() {
   const runSearch = async () => {
     const q = input.value.trim()
     if (q.length < 2) {
+      searchPending = false
+      lastSearchedQuery = ''
       renderQuick()
       return
     }
+    searchPending = true
     const params = new URLSearchParams({ q, limit: '16' })
     if (activeType) params.set('type', activeType)
     try {
@@ -200,8 +205,11 @@ function initCommandPalette() {
           external: r.type === 'feed' && typeof r.url === 'string' && r.url.startsWith('http'),
         })),
       )
+      lastSearchedQuery = q
     } catch {
       renderRows([])
+    } finally {
+      searchPending = false
     }
   }
 
@@ -234,8 +242,15 @@ function initCommandPalette() {
   })
 
   input.addEventListener('input', () => {
+    searchPending = true
     clearTimeout(debounceTimer)
     debounceTimer = window.setTimeout(runSearch, 240)
+  })
+
+  // 搜索按钮：带关键词跳 /deals?q=（原 Worker 注入逻辑合并进源码）
+  document.getElementById('xt-cmd-search-btn')?.addEventListener('click', () => {
+    const q = input.value.trim()
+    if (q) location.href = `/deals?q=${encodeURIComponent(q)}`
   })
 
   document.addEventListener('keydown', (e) => {
@@ -255,6 +270,14 @@ function initCommandPalette() {
       e.preventDefault()
       setSelected(selectedIdx - 1)
     } else if (e.key === 'Enter') {
+      const q = input.value.trim()
+      // 结果还没回来（或还是快捷链接）时回车：带关键词去 /deals?q=，
+      // 不再跳到默认 /deals 丢掉搜索条件
+      if (q && (searchPending || lastSearchedQuery !== q)) {
+        e.preventDefault()
+        location.href = `/deals?q=${encodeURIComponent(q)}`
+        return
+      }
       const picked = currentItems[selectedIdx]
       if (picked) {
         e.preventDefault()
