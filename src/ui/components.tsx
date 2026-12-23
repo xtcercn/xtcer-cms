@@ -297,21 +297,9 @@ export const DealCard: FC<{
       {/* 2. Title + Price Header */}
       <div class="flex items-baseline justify-between gap-3">
         <h3 class="text-[1.02rem] font-semibold leading-snug text-[var(--text)] min-w-0">
-          {deal.url ? (
-            <a
-              href={deal.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-track={`deal:${deal.id}`}
-              data-track-kind="deal"
-              data-track-label={`${deal.provider} · ${deal.product}`.slice(0, 80)}
-              class="hover:text-[var(--primary)] transition-colors"
-            >
-              {deal.product}
-            </a>
-          ) : (
-            deal.product
-          )}
+          <a href={`/deals/item/${deal.id}`} class="hover:text-[var(--primary)] transition-colors">
+            {deal.product}
+          </a>
         </h3>
 
         <div class="flex items-baseline gap-1.5 font-display tabular-nums shrink-0 text-right">

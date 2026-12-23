@@ -85,6 +85,13 @@ export const DealsPage: FC<DealsPageProps> = (props) => {
           </div>
         </header>
 
+        <nav class="flex flex-wrap gap-2 mb-5" aria-label="专题">
+          <a href="/guides/sms-verification-platforms" class="xt-btn xt-btn-sm rounded-full">接码平台专题</a>
+          <a href="/guides/free-ai-api-credits" class="xt-btn xt-btn-sm rounded-full">免费API专题</a>
+          <a href="/guides/free-cloud-server" class="xt-btn xt-btn-sm rounded-full">免费云服务器专题</a>
+          <a href="/guides/free-resources" class="xt-btn xt-btn-sm rounded-full">免费资源专题</a>
+        </nav>
+
         <form class="xt-deals-search" method="get" action="/deals" role="search">
           <input type="search" name="q" value={searchQuery} placeholder="搜索福利：5sim / 接码 / 免费 API…" aria-label="搜索福利" enterkeyhint="search" />
           <button type="submit">搜索</button>

@@ -43,6 +43,9 @@ import {
   listPostsByTag,
   listPostsPageLite,
   searchDeals,
+  getDealById,
+  listRelatedDeals,
+  listDealSitemap,
   listRecentFeeds,
   listRecentPosts,
   listSitemapPosts,
@@ -61,6 +64,8 @@ import { FESTIVALS, dealMatchesFestival, isFestivalActive } from '../data/festiv
 
 import { HomePage } from '../ui/pages/home'
 import { DealsPage } from '../ui/pages/deals'
+import { GUIDES, guideBySlug } from '../lib/guides'
+import { GuideIndexPage, GuidePage, DealDetailPage } from '../ui/pages/guides'
 import { FeedsPage } from '../ui/pages/feeds'
 import { PostDetailPage, PostsArchivePage } from '../ui/pages/posts'
 import { AuthorPage, TagDetailPage, TagsIndexPage, TopicPage } from '../ui/pages/taxonomy'
@@ -414,6 +419,105 @@ pages.get('/deals', async (c) => {
       searchQuery={searchQuery}
       searchExpanded={searchExpanded}
     />,
+  )
+})
+
+
+// ---------------------------------------------------------------- /guides 专题 + /deals/item/:id 详情（SEO 长尾）
+
+async function guideItems(guide: (typeof GUIDES)[number], env: any) {
+  const byId = new Map<string, any>()
+  if (guide.categories?.length) {
+    const lists = await Promise.all(
+      guide.categories.map((cat) => safeQuery(() => listDeals({ includeExpired: false, category: cat }, env), [], 'guide:cat')),
+    )
+    for (const l of lists) for (const d of l.data) if (!byId.has(d.id)) byId.set(d.id, d)
+  }
+  const found = await Promise.all(
+    guide.terms.map((t) => safeQuery(() => searchDeals(t, 80, 0, false, env), { rows: [] as any[], hasMore: false }, 'guide:search')),
+  )
+  for (const f of found) for (const d of f.data.rows) if (!byId.has(d.id)) byId.set(d.id, d)
+  const today = new Date().toISOString().slice(0, 10)
+  const items = [...byId.values()]
+    .filter((d) => !d.expiry || d.expiry >= today)
+    .map((d) => ({ ...d, curation: resolveCuration(d.provider, d.product) }))
+    .filter((d) => !d.curation.reference)
+    .map((d) => ({ ...d, freebie: resolveFreebie(d, d.curation) }))
+    .sort((a, b) => (a.price_cny ?? 1e9) - (b.price_cny ?? 1e9))
+  const updatedAt = items.reduce((m, d) => (d.updated_at > m ? d.updated_at : m), '')
+  return { items, updatedAt }
+}
+
+pages.get('/guides', async (c) => {
+  const counts: Record<string, number> = {}
+  await Promise.all(GUIDES.map(async (g) => { counts[g.slug] = (await guideItems(g, c.env)).items.length }))
+  const schema = {
+    '@context': 'https://schema.org', '@type': 'CollectionPage', name: '免费资源专题 - XTcer',
+    url: `${SITE_URL}/guides`,
+    mainEntity: { '@type': 'ItemList', itemListElement: GUIDES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: `${g.keyword}专题`, url: `${SITE_URL}/guides/${g.slug}` })) },
+  }
+  return c.html(<GuideIndexPage counts={counts} schema={schema} />)
+})
+
+pages.get('/guides/:slug', async (c) => {
+  const guide = guideBySlug(c.req.param('slug'))
+  if (!guide) return c.notFound()
+  const { items, updatedAt } = await guideItems(guide, c.env)
+  const top = items.slice(0, 30)
+  const schema = [
+    {
+      '@context': 'https://schema.org', '@type': 'CollectionPage', name: guide.title(items.length),
+      description: guide.description(items.length), url: `${SITE_URL}/guides/${guide.slug}`,
+      ...(updatedAt ? { dateModified: updatedAt } : {}),
+      mainEntity: { '@type': 'ItemList', numberOfItems: items.length, itemListElement: top.map((d: any, i: number) => ({ '@type': 'ListItem', position: i + 1, name: `${d.provider} ${d.product}`, url: `${SITE_URL}/deals/item/${d.id}` })) },
+    },
+    {
+      '@context': 'https://schema.org', '@type': 'FAQPage',
+      mainEntity: guide.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    },
+    {
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: '专题', item: `${SITE_URL}/guides` },
+        { '@type': 'ListItem', position: 3, name: guide.keyword, item: `${SITE_URL}/guides/${guide.slug}` },
+      ],
+    },
+  ]
+  return c.html(<GuidePage guide={guide} items={top} total={items.length} updatedAt={updatedAt} schema={schema} />)
+})
+
+pages.get('/deals/item/:id', async (c) => {
+  const dealRes = await safeQuery(() => getDealById(c.req.param('id'), c.env), null, 'deal:item')
+  const deal = dealRes.data
+  if (!deal || !deal.is_active) return c.notFound()
+  const [relatedRes, likesRes] = await Promise.all([
+    safeQuery(() => listRelatedDeals(deal.category, deal.id, 6, c.env), [], 'deal:related'),
+    safeQuery(() => listLikeCounts(c.env), {} as Record<string, number>, 'deal:likes'),
+  ])
+  const enrich = (d: any) => { const curation = resolveCuration(d.provider, d.product); return { ...d, curation, freebie: resolveFreebie(d, curation) } }
+  const related = relatedRes.data.map(enrich)
+  const name = `${deal.provider} ${deal.product}`
+  const schema = [
+    {
+      '@context': 'https://schema.org', '@type': 'WebPage', name: `${name}：${deal.price}`,
+      description: (deal.config || deal.notes || name).slice(0, 160), url: `${SITE_URL}/deals/item/${deal.id}`,
+      ...(deal.updated_at ? { dateModified: deal.updated_at } : {}),
+    },
+    {
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: '免费福利', item: `${SITE_URL}/deals` },
+        { '@type': 'ListItem', position: 3, name: catLabel(deal.category), item: `${SITE_URL}/deals?cat=${deal.category}` },
+        { '@type': 'ListItem', position: 4, name, item: `${SITE_URL}/deals/item/${deal.id}` },
+      ],
+    },
+  ]
+  if (dealRes.degraded) c.header('X-XTcer-Degraded', '1')
+  return c.html(
+    <DealDetailPage deal={enrich(deal)} related={related} likeCounts={likesRes.data}
+      likesEnabled={!likesRes.degraded && resolveSalt(c.env) !== null} schema={schema} degraded={dealRes.degraded} />,
   )
 })
 
@@ -773,14 +877,16 @@ pages.get('/theme.css', async (c) => {
 })
 
 pages.get('/sitemap.xml', async (c) => {
-  const [postsRes, tagsRes] = await Promise.all([
+  const [postsRes, tagsRes, dealsRes] = await Promise.all([
     safeQuery(() => listSitemapPosts(c.env), [], 'sitemap:posts'),
     safeQuery(() => getTagStats(c.env), { tags: [], totalItems: 0, updatedAt: '' }, 'sitemap:tags'),
+    safeQuery(() => listDealSitemap(c.env), [], 'sitemap:deals'),
   ])
 
   const staticPaths = [
     { path: '', freq: 'daily', prio: '1.0' },
     { path: 'deals', freq: 'daily', prio: '0.9' },
+    { path: 'guides', freq: 'daily', prio: '0.9' },
     { path: 'feeds', freq: 'daily', prio: '0.9' },
     { path: 'posts', freq: 'daily', prio: '0.9' },
     { path: 'tags', freq: 'weekly', prio: '0.8' },
@@ -796,6 +902,8 @@ ${staticPaths.map((p) => `  <url><loc>${SITE_URL}/${p.path}</loc><changefreq>${p
 ${TOPIC_LIST.map((t) => `  <url><loc>${SITE_URL}/topics/${t.slug}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`).join('\n')}
 ${['compute','ai','api','domain','hosting','storage','database','cdn','container','tunnel','other'].map((cat) => `  <url><loc>${SITE_URL}/deals?cat=${cat}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`).join('\n')}
 ${tagsRes.data.tags.filter((t) => t.count >= 3).slice(0, 300).map((t) => `  <url><loc>${SITE_URL}/tags/${tagSlug(t.tag)}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`).join('\n')}
+${GUIDES.map((g) => `  <url><loc>${SITE_URL}/guides/${g.slug}</loc><changefreq>daily</changefreq><priority>0.9</priority></url>`).join('\n')}
+${dealsRes.data.map((d) => `  <url><loc>${SITE_URL}/deals/item/${xmlEscape(d.id)}</loc>${d.updated_at ? `<lastmod>${new Date(d.updated_at).toISOString()}</lastmod>` : ''}<changefreq>weekly</changefreq><priority>0.6</priority></url>`).join('\n')}
 ${postsRes.data.map((p) => `  <url><loc>${SITE_URL}/posts/${xmlEscape(p.id)}</loc><lastmod>${new Date(p.updated_at || p.created_at).toISOString()}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`).join('\n')}
 </urlset>`
 

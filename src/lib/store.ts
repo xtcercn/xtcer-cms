@@ -602,6 +602,45 @@ export async function listAllDeals(env?: Env) {
   return db(env).select().from(s.deals).orderBy(desc(s.deals.created_at)).limit(2000)
 }
 
+export async function getDealById(id: string, env?: Env) {
+  const rows = await db(env).select().from(s.deals).where(eq(s.deals.id, id)).limit(1)
+  return rows[0] || null
+}
+
+export async function listRelatedDeals(category: string, excludeId: string, limit = 6, env?: Env) {
+  const today = new Date().toISOString().slice(0, 10)
+  return db(env)
+    .select()
+    .from(s.deals)
+    .where(
+      and(
+        eq(s.deals.is_active, 1),
+        eq(s.deals.category, category),
+        sql`${s.deals.id} != ${excludeId}`,
+        or(sql`${s.deals.expiry} IS NULL`, gte(s.deals.expiry, today)),
+      ),
+    )
+    .orderBy(sql`${s.deals.price_cny} IS NULL`, asc(s.deals.price_cny))
+    .limit(limit)
+}
+
+export async function listDealSitemap(env?: Env) {
+  return memoize('deals:sitemap', 300_000, async () => {
+    const today = new Date().toISOString().slice(0, 10)
+    return db(env)
+      .select({ id: s.deals.id, updated_at: s.deals.updated_at })
+      .from(s.deals)
+      .where(
+        and(
+          eq(s.deals.is_active, 1),
+          or(sql`${s.deals.expiry} IS NULL`, gte(s.deals.expiry, today)),
+        ),
+      )
+      .orderBy(desc(s.deals.updated_at))
+      .limit(5000)
+  })
+}
+
 const dealBool = (v: any) => (typeof v === 'boolean' ? (v ? 1 : 0) : v)
 
 export async function createDeal(input: any, env?: Env) {
