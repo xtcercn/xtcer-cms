@@ -351,8 +351,8 @@ function paintAccountUI() {
       if (eggSub) eggSub.textContent = `已连签 ${userState.streak} 天，明天记得继续保持！`
     } else {
       if (eggEmoji) eggEmoji.innerHTML = iconSvg('egg', 18)
-      eggTitle.textContent = `${userState.username}，敲一颗今日蛋？`
-      if (eggSub) eggSub.textContent = '点击右侧蛋壳立即签到领取今日积分。'
+      eggTitle.textContent = userState.username ? `${userState.username}，敲一颗今日蛋？` : '敲一颗今日蛋？'
+      if (eggSub) eggSub.textContent = '点击左侧蛋壳立即签到领取今日积分。'
     }
   }
 

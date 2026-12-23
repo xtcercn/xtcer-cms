@@ -393,6 +393,18 @@ button, input, textarea, select {
   background: var(--cyan-soft);
   border-color: color-mix(in srgb, var(--cyan) 28%, transparent);
 }
+
+/* Free price badge: refined 0 + small unit, unified across cards/home/detail */
+.price-free{display:inline-flex;align-items:baseline;gap:0.12rem;padding:0.18rem 0.55rem 0.22rem;border-radius:999px;background:var(--green-soft);border:1px solid var(--green-border);color:var(--green-text);line-height:1;white-space:nowrap}
+.price-free .pf-num{font-family:var(--font-display,inherit);font-size:1.15rem;font-weight:800;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.price-free .pf-unit{font-size:0.68rem;font-weight:700;opacity:0.85}
+.price-free-lg{padding:0.28rem 0.75rem 0.34rem}
+.price-free-lg .pf-num{font-size:1.5rem}
+.price-free-lg .pf-unit{font-size:0.78rem}
+.price-free-sm{padding:0.1rem 0.45rem 0.14rem}
+.price-free-sm .pf-num{font-size:0.9rem}
+.price-free-sm .pf-unit{font-size:0.62rem}
+
 .tone-muted {
   color: var(--text-secondary);
   background: var(--surface-2);

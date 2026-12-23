@@ -22,6 +22,19 @@ import {
   tagSlug,
 } from '../lib/content'
 
+const cleanText = (t?: string | null) => String(t || '').replace(/\*\*/g, '')
+
+export const PriceFree: FC<{ size?: 'sm' | 'md' | 'lg' }> = ({ size = 'md' }) => (
+  <span class={`price-free${size !== 'md' ? ` price-free-${size}` : ''}`} aria-label="0元，完全免费">
+    <span class="pf-num">0</span>
+    <span class="pf-unit">元</span>
+  </span>
+)
+
+export const isFreePrice = (price?: string | null) => /^(免费|0\s*元|¥0|\$0)$/.test(String(price || '').trim())
+export const PriceText: FC<{ price?: string | null; class?: string }> = ({ price, class: cls }) =>
+  isFreePrice(price) ? <PriceFree size="sm" /> : <span class={cls}>{price}</span>
+
 // ---------------------------------------------------------------- PostCard
 
 export interface PostCardItem {
@@ -281,7 +294,7 @@ export const DealCard: FC<{
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          {freebie?.isFree && freebie.kind && (
+          {freebie?.isFree && freebie.kind && freebie.kind !== 'full' && (
             <span class={`tone-pill tone-${freeTone}`}>{FREEBIE_META[freebie.kind].label}</span>
           )}
           {c.reference && <span class="tone-pill tone-muted">标准价</span>}
@@ -304,7 +317,7 @@ export const DealCard: FC<{
 
         <div class="flex items-baseline gap-1.5 font-display tabular-nums shrink-0 text-right">
           {freebie?.kind === 'full' ? (
-            <span class="text-2xl font-bold text-[var(--green-text)] leading-none">0元</span>
+            <PriceFree />
           ) : (
             <span class={`text-base font-bold leading-none ${c.reference ? 'text-[var(--text-secondary)]' : 'text-[var(--green-text)]'}`}>
               {deal.price}
@@ -316,10 +329,10 @@ export const DealCard: FC<{
       {/* 3. Spec Summary (clean readable line, never stuffed into a cramped badge) */}
       {(deal.config || (freebie?.kind === 'full' && deal.price !== '免费') || deal.price_cny) && (
         <p class="text-[0.82rem] leading-relaxed text-[var(--text-secondary)] m-0">
-          {deal.config}
+          {cleanText(deal.config)}
           {!deal.config && freebie?.kind === 'full' && deal.price !== '免费' ? deal.price : ''}
           {deal.price_cny && freebie?.kind !== 'full' ? (
-            <span class="ml-1.5 font-mono-xt text-xs text-[var(--text-muted)]">(≈ ¥{deal.price_cny})</span>
+            <span class="ml-1.5 font-mono-xt text-xs text-[var(--text-muted)]">（约 {deal.price_cny} 元）</span>
           ) : null}
         </p>
       )}

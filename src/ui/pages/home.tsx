@@ -12,7 +12,7 @@
  */
 import type { FC } from 'hono/jsx'
 import { SiteShell } from '../Layout'
-import { DealCard, FeedWireRow, PostCard, type FeedCardItem, type PostCardItem } from '../components'
+import { DealCard, FeedWireRow, PostCard, PriceFree, type FeedCardItem, type PostCardItem } from '../components'
 import { catLabel } from '../../lib/deal-categories'
 import { FEED_TYPES, SITE_URL, TOPIC_LIST, feedTypeLabel, feedTypeTone, formatDate, tagSlug } from '../../lib/content'
 import type { LinkRow } from '../../lib/schema'
@@ -246,7 +246,7 @@ export const HomePage: FC<HomePageProps> = ({
                 <div class="xt-card xt-spotlight-card p-5 flex-1 flex flex-col justify-between gap-4">
                   <div>
                     <div class="flex items-center justify-between gap-2 mb-3">
-                      <span class="tone-pill tone-green">今日编辑严选 · 0元</span>
+                      <span class="tone-pill tone-green">今日编辑严选</span>
                       <span class="text-[11px] font-mono-xt text-[var(--text-muted)]">
                         {catLabel(spotlightDeal.category)}
                       </span>
@@ -258,7 +258,7 @@ export const HomePage: FC<HomePageProps> = ({
                           {spotlightDeal.product}
                         </h2>
                       </div>
-                      <span class="font-display text-2xl font-bold text-[var(--green-text)] shrink-0">0元</span>
+                      <span class="shrink-0"><PriceFree size="lg" /></span>
                     </div>
                     {(spotlightDeal.config || spotlightDeal.notes) && (
                       <p class="text-xs text-[var(--text-secondary)] leading-relaxed line-clamp-2 mb-3">
@@ -292,7 +292,7 @@ export const HomePage: FC<HomePageProps> = ({
                   {spotlightQuick.length > 0 && (
                     <div class="pt-3 border-t border-[var(--border)] space-y-1.5">
                       <div class="text-[10px] font-mono-xt uppercase tracking-wider text-[var(--text-muted)] mb-1">
-                        同场热门 0元 直达
+                        同场热门免费直达
                       </div>
                       {spotlightQuick.map((item) => (
                         <a
@@ -388,7 +388,7 @@ export const HomePage: FC<HomePageProps> = ({
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
               <div>
                 <div class="text-xs font-mono-xt uppercase tracking-wider text-[var(--green-text)] mb-1">
-                  FREEBIES · 0元 FIRST
+                  FREEBIES · FREE FIRST
                 </div>
                 <h2 class="font-display text-2xl font-bold tracking-tight">今天能领的免费福利</h2>
               </div>

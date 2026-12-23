@@ -107,7 +107,7 @@ export const Document: FC<PropsWithChildren<DocumentProps>> = ({
 
 const NAV_ITEMS: Array<{ key: NavKey; href: string; label: string; badge?: string }> = [
   { key: 'home', href: '/', label: '首页' },
-  { key: 'deals', href: '/deals', label: '免费福利', badge: '0元' },
+  { key: 'deals', href: '/deals', label: '免费福利' },
   { key: 'feeds', href: '/feeds', label: '情报流' },
   { key: 'posts', href: '/posts', label: '深度文章' },
   { key: 'tags', href: '/tags', label: '标签' },

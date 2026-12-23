@@ -5,7 +5,7 @@
  */
 import type { FC } from 'hono/jsx'
 import { SiteShell } from '../Layout'
-import { DealCard } from '../components'
+import { DealCard, PriceText, isFreePrice } from '../components'
 import { Icon } from '../icons'
 import { GUIDES, type GuideDef } from '../../lib/guides'
 import { catLabel } from '../../lib/deal-categories'
@@ -135,7 +135,7 @@ export const GuidePage: FC<GuidePageProps> = ({ guide, items, total, updatedAt, 
                     </a>
                     <div class="text-[11px] text-[var(--text-muted)]">{catLabel(d.category)}</div>
                   </td>
-                  <td class="py-2.5 px-3 font-mono-xt whitespace-nowrap">{d.price}</td>
+                  <td class="py-2.5 px-3 font-mono-xt whitespace-nowrap"><PriceText price={d.price} /></td>
                   <td class="py-2.5 px-3 text-[var(--text-secondary)]">{(d.config || d.notes || '').slice(0, 80)}</td>
                   <td class="py-2.5 px-3 whitespace-nowrap">
                     <a href={`/deals/item/${d.id}`} class="text-[var(--primary)] hover:underline inline-flex items-center gap-1">
@@ -254,7 +254,7 @@ export const DealDetailPage: FC<DealDetailProps> = ({ deal, related, likeCounts,
           <div class="text-xs font-mono-xt uppercase tracking-wider text-[var(--green-text)] mb-1">{catLabel(deal.category)}</div>
           <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-2">{name}</h1>
           <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
-            价格/额度 <strong class="text-[var(--text)]">{deal.price}</strong>
+            价格/额度 {isFreePrice(deal.price) ? <PriceText price={deal.price} /> : <strong class="text-[var(--text)]">{deal.price}</strong>}
             {deal.config ? `，${deal.config}` : ''}。政策随时变动，领取前请以官网说明为准。
           </p>
           {deal.url && (
