@@ -51,12 +51,12 @@ export type PaymentMethod =
   | 'crypto'
 
 export const PAYMENT_META: Record<PaymentMethod, { label: string; icon: string }> = {
-  wechat: { label: '微信', icon: '💚' },
-  alipay: { label: '支付宝', icon: '🔵' },
-  unionpay: { label: '银联', icon: '🏦' },
-  card: { label: '信用卡', icon: '💳' },
-  paypal: { label: 'PayPal', icon: '🅿️' },
-  crypto: { label: '加密货币', icon: '🪙' },
+  wechat: { label: '微信', icon: 'heart' },
+  alipay: { label: '支付宝', icon: 'circle' },
+  unionpay: { label: '银联', icon: 'bank' },
+  card: { label: '信用卡', icon: 'card' },
+  paypal: { label: 'PayPal', icon: 'circle' },
+  crypto: { label: '加密货币', icon: 'coin' },
 }
 
 /** 排序权重：国内支付优先（微信 → 支付宝 → 银联），海外靠后。 */
@@ -176,15 +176,15 @@ export const DIFFICULTY_META: Record<
   Difficulty,
   { label: string; icon: string; desc: string }
 > = {
-  easy: { label: '易上手', icon: '✅', desc: '注册简单，邮箱或支付宝即可，几乎不会卡审核' },
-  medium: { label: '有点门槛', icon: '🟡', desc: '需要信用卡或实名，或有额度到期、库存等坑' },
-  hard: { label: '高难度 · 不保证成功', icon: '⚠️', desc: '风控严、常被拒，申请不到是常态' },
+  easy: { label: '易上手', icon: 'check-circle', desc: '注册简单，邮箱或支付宝即可，几乎不会卡审核' },
+  medium: { label: '有点门槛', icon: 'circle', desc: '需要信用卡或实名，或有额度到期、库存等坑' },
+  hard: { label: '高难度 · 不保证成功', icon: 'alert', desc: '风控严、常被拒，申请不到是常态' },
 }
 
 /** Header for the trailing "补充" block (buy X, get a domain free). */
 export const SUPPLEMENT_META = {
   label: '补充 · 买其他送域名',
-  icon: '🧩',
+  icon: 'puzzle',
   desc: '买服务器 / 主机顺带赠送的域名，仅首年免费，续费按标准价 —— 可能用得上，故列在最后',
 }
 
@@ -196,7 +196,7 @@ export const SUPPLEMENT_META = {
  */
 export const REFERENCE_META = {
   label: '大厂标准价 · 对比参考',
-  icon: '📊',
+  icon: 'chart',
   desc: '阿里云 / 腾讯云 / 华为云 / AWS / Azure 的官网常规价（非促销），作为上面优惠的基准线 —— 贵不贵，一比就知道',
 }
 
@@ -838,7 +838,7 @@ const rules: Rule[] = [
     difficulty: 'easy',
     freeNoCard: true,
     limits: [
-      '2026-09 起额度削减：CPU 15→10 小时/月、内存 350→150 GiB-小时、应用 20→10 个',
+      '2026-09 起额度削减：CPU 15 降至 10 小时/月、内存 350 降至 150 GiB-小时、应用 20 降至 10 个',
       '持久卷存储已取消，只能存 KV / 对象存储',
       '未绑定支付方式的组织额度会被进一步限制',
       '超配额应用直接暂停，不会计费',

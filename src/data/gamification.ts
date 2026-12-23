@@ -27,7 +27,7 @@ export const BADGES: readonly BadgeDef[] = [
   {
     id: 'first_egg',
     name: '开蛋新手',
-    icon: '🥚',
+    icon: 'egg',
     desc: '完成第一次签到',
     kind: 'auto',
     rule: 'first_checkin',
@@ -35,7 +35,7 @@ export const BADGES: readonly BadgeDef[] = [
   {
     id: 'streak_3',
     name: '连签三日',
-    icon: '🔥',
+    icon: 'flame',
     desc: '连续签到 3 天',
     kind: 'auto',
     rule: 'streak_3',
@@ -43,7 +43,7 @@ export const BADGES: readonly BadgeDef[] = [
   {
     id: 'streak_7',
     name: '七日不断',
-    icon: '⚡',
+    icon: 'zap',
     desc: '连续签到 7 天',
     kind: 'auto',
     rule: 'streak_7',
@@ -51,7 +51,7 @@ export const BADGES: readonly BadgeDef[] = [
   {
     id: 'collector_5',
     name: '收藏家',
-    icon: '⭐',
+    icon: 'star',
     desc: '收藏 5 个福利',
     kind: 'auto',
     rule: 'favorites_5',
@@ -59,7 +59,7 @@ export const BADGES: readonly BadgeDef[] = [
   {
     id: 'claims_3',
     name: '薅羊毛达人',
-    icon: '🧺',
+    icon: 'basket',
     desc: '标记领取 3 个福利',
     kind: 'auto',
     rule: 'claims_3',
@@ -67,7 +67,7 @@ export const BADGES: readonly BadgeDef[] = [
   {
     id: 'points_100',
     name: '百积分',
-    icon: '💎',
+    icon: 'gem',
     desc: '累计持有 100 积分',
     kind: 'auto',
     rule: 'points_100',
@@ -75,7 +75,7 @@ export const BADGES: readonly BadgeDef[] = [
   {
     id: 'neon_egg',
     name: '霓虹蛋',
-    icon: '🌈',
+    icon: 'rainbow',
     desc: '用积分兑换的限定徽章',
     kind: 'shop',
     cost: 40,
@@ -83,7 +83,7 @@ export const BADGES: readonly BadgeDef[] = [
   {
     id: 'cloud_nomad',
     name: '云游者',
-    icon: '🛰️',
+    icon: 'satellite',
     desc: '用积分兑换的限定徽章',
     kind: 'shop',
     cost: 60,
@@ -91,7 +91,7 @@ export const BADGES: readonly BadgeDef[] = [
   {
     id: 'egg_legend',
     name: '领蛋传奇',
-    icon: '🏆',
+    icon: 'trophy',
     desc: '积分商店里最贵的传说徽章',
     kind: 'shop',
     cost: 120,
@@ -116,7 +116,7 @@ export const PLAY_MODULES: readonly PlayModule[] = [
   {
     id: 'checkin',
     name: '每日开蛋',
-    icon: '🥚',
+    icon: 'egg',
     desc: '每天敲一颗蛋领积分，连签越多奖励越高',
     status: 'live',
     href: '/account#checkin',
@@ -124,7 +124,7 @@ export const PLAY_MODULES: readonly PlayModule[] = [
   {
     id: 'calendar',
     name: '打卡日历',
-    icon: '🗓️',
+    icon: 'calendar',
     desc: '最近 14 天的签到足迹，一眼看到断了哪天',
     status: 'live',
     href: '/account#calendar',
@@ -132,7 +132,7 @@ export const PLAY_MODULES: readonly PlayModule[] = [
   {
     id: 'badge_shop',
     name: '徽章商店',
-    icon: '🎖️',
+    icon: 'medal',
     desc: '用签到积分兑换限定徽章，装点你的主页',
     status: 'live',
     href: '/account#badges',
@@ -140,21 +140,21 @@ export const PLAY_MODULES: readonly PlayModule[] = [
   {
     id: 'gacha',
     name: '扭蛋机',
-    icon: '🎰',
+    icon: 'dices',
     desc: '攒积分抽随机奖励（筹备中，先占个位）',
     status: 'planned',
   },
   {
     id: 'leaderboard',
     name: '签到排行榜',
-    icon: '📊',
+    icon: 'chart',
     desc: '看看谁的连签最长（筹备中，需要先有足够的活跃用户）',
     status: 'planned',
   },
   {
     id: 'quests',
     name: '每日任务',
-    icon: '📜',
+    icon: 'scroll',
     desc: '收藏 / 领取 / 浏览任务换积分（筹备中）',
     status: 'planned',
   },

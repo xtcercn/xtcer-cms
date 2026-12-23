@@ -21,19 +21,19 @@ export const FREEBIE_META: Record<
 > = {
   full: {
     label: '完全免费',
-    icon: '🆓',
+    icon: 'sparkles',
     desc: '注册就能用，不用付款、不用绑卡 —— 最省事的鸡蛋',
     cls: 'full',
   },
   quota: {
     label: '免费额度',
-    icon: '🎁',
+    icon: 'gift',
     desc: '免费套餐 / 每月赠额，小项目够用；超出部分才开始计费',
     cls: 'quota',
   },
   trial: {
     label: '免费试用',
-    icon: '⏳',
+    icon: 'clock',
     desc: '限时体验，到期前记得降级或迁走，别被自动续费咬到',
     cls: 'trial',
   },

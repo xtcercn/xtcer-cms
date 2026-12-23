@@ -8,6 +8,7 @@ import { DIFFICULTY_META, REFERENCE_META } from '../../data/deal-curation'
 import { FESTIVALS, isFestivalActive, type Festival } from '../../data/festivals'
 import { FREEBIE_META } from '../../lib/freebie'
 import { catLabel } from '../../lib/deal-categories'
+import { Icon } from '../icons'
 
 export interface DealsPageProps {
   view: string
@@ -30,7 +31,7 @@ export interface DealsPageProps {
   likeCounts: Record<string, number>
   likesEnabled: boolean
   saltReady: boolean
-  schema: Record<string, any>
+  schema: Record<string, any> | Record<string, any>[]
   makeUrl: (overrides?: { view?: string; sort?: string; f?: string; cat?: string; page?: number }) => string
   searchQuery?: string
   searchExpanded?: string[]
@@ -51,15 +52,21 @@ export const DealsPage: FC<DealsPageProps> = (props) => {
     total, pageSize, likeCounts, likesEnabled, saltReady, schema, makeUrl, degraded, searchQuery = '', searchExpanded = [],
   } = props
 
-  const pageTitle = page > 1 ? `免费福利 第 ${page} 页 - XTcer` : '免费福利 · 云服务免费额度 - XTcer'
+  const catName = cat && !isReferenceTab && !isFestivalTab ? catLabel(cat) : ''
+  const pageTitle = catName
+    ? `${catName}免费资源 · 免费额度与试用 - XTcer`
+    : page > 1
+      ? `免费福利 第 ${page} 页 - XTcer`
+      : '免费福利 · 云服务免费额度 · 免费API与接码平台 - XTcer'
   const activeFestivals = FESTIVALS.filter((f) => isFestivalActive(f))
 
   return (
     <SiteShell
       active="deals"
       title={pageTitle}
-      description="精选 0 元可领的云服务器、免费额度、AI Token 与限时试用，按领取难度与支付友好度排序。"
-      canonicalPath="/deals"
+      description={catName ? `精选可领的${catName}免费资源、免费额度与限时试用，共 ${total} 条，按领取难度与支付友好度排序，政策以官网为准。` : '精选 0 元可领的云服务器、免费额度、AI Token、免费 API、接码平台与限时试用，按领取难度与支付友好度排序。'}
+      canonicalPath={catName ? `/deals?cat=${cat}` : '/deals'}
+      keywords="免费资源,免费额度,免费API,接码平台,云服务器,AI Token,白嫖"
       noIndex={!!searchQuery}
       schema={schema}
       degraded={degraded}
@@ -70,7 +77,7 @@ export const DealsPage: FC<DealsPageProps> = (props) => {
             <div class="text-xs font-mono-xt uppercase tracking-wider text-[var(--green-text)] mb-1">CLOUD FREEBIES &amp; DEALS</div>
             <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-2">免费福利与云服务优惠</h1>
             <p class="text-sm text-[var(--text-secondary)] leading-relaxed">
-              默认按 <strong class="text-[var(--text)]">完全免费 → 免费额度 → 限时试用</strong> 排序，越好领越靠前；付费高性价比套餐归入独立标签，互不干扰。
+              默认按 <strong class="text-[var(--text)]">完全免费 / 免费额度 / 限时试用</strong> 排序，越好领越靠前；付费高性价比套餐归入独立标签，互不干扰。
             </p>
           </div>
           <div class="text-xs text-[var(--text-muted)] font-mono-xt">
@@ -131,7 +138,7 @@ export const DealsPage: FC<DealsPageProps> = (props) => {
                 href={makeUrl({ cat: `festival-${f.id}`, page: 1 })}
                 class={`xt-btn xt-btn-xs ${cat === `festival-${f.id}` ? 'xt-btn-primary' : ''}`}
               >
-                {f.icon} {f.label} <span class="font-mono-xt opacity-75">{festivalCounts[f.id] ?? 0}</span>
+                <Icon name={f.icon} size={13} /> {f.label} <span class="font-mono-xt opacity-75">{festivalCounts[f.id] ?? 0}</span>
               </a>
             ))}
             {categories.map((c) => (
@@ -186,7 +193,7 @@ export const DealsPage: FC<DealsPageProps> = (props) => {
         {/* Context Banner for Festival or Reference */}
         {isFestivalTab && festivalMeta && (
           <div class="mb-5 pb-3 border-b border-[var(--border)]">
-            <h2 class="font-display text-xl font-bold mb-1">{festivalMeta.icon} {festivalMeta.label} 专区 ({total})</h2>
+            <h2 class="font-display text-xl font-bold mb-1"><Icon name={festivalMeta.icon} size={18} /> {festivalMeta.label} 专区 ({total})</h2>
             <p class="text-xs text-[var(--text-secondary)]">{festivalMeta.slogan}。窗口期结束会保留常驻优惠，节日价以官网为准。</p>
           </div>
         )}

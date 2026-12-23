@@ -8,6 +8,7 @@ import { assetVersion } from '../types'
 import { SITE_NAME, SITE_TAGLINE, SITE_URL, TOPIC_LIST } from '../lib/content'
 import { getLatestThemeCss } from '../lib/theme'
 import { BrandLogo } from './Brand'
+import { Icon } from './icons'
 
 export type NavKey = 'home' | 'deals' | 'feeds' | 'posts' | 'tags' | 'topics' | 'account' | 'none'
 
@@ -18,6 +19,8 @@ export interface DocumentProps {
   ogImage?: string
   schema?: Record<string, any> | Record<string, any>[]
   noIndex?: boolean
+  ogType?: string
+  keywords?: string
   script?: 'app' | 'admin' | 'none'
 }
 
@@ -32,6 +35,8 @@ export const Document: FC<PropsWithChildren<DocumentProps>> = ({
   ogImage,
   schema,
   noIndex = false,
+  ogType = 'website',
+  keywords,
   script = 'app',
   children,
 }) => {
@@ -61,7 +66,11 @@ export const Document: FC<PropsWithChildren<DocumentProps>> = ({
           <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
           <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
 
-          <meta property="og:type" content="website" />
+          <meta property="og:type" content={ogType} />
+          {keywords && <meta name="keywords" content={keywords} />}
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={title} />
           <meta property="og:site_name" content={SITE_NAME} />
           <meta property="og:title" content={title} />
           <meta property="og:description" content={desc} />
@@ -71,6 +80,7 @@ export const Document: FC<PropsWithChildren<DocumentProps>> = ({
 
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:site" content="@xt_cer" />
+          <meta name="twitter:creator" content="@xt_cer" />
           <meta name="twitter:title" content={title} />
           <meta name="twitter:description" content={desc} />
           <meta name="twitter:image" content={ogImg} />
@@ -97,7 +107,7 @@ export const Document: FC<PropsWithChildren<DocumentProps>> = ({
 
 const NAV_ITEMS: Array<{ key: NavKey; href: string; label: string; badge?: string }> = [
   { key: 'home', href: '/', label: '首页' },
-  { key: 'deals', href: '/deals', label: '免费福利', badge: '¥0' },
+  { key: 'deals', href: '/deals', label: '免费福利', badge: '0元' },
   { key: 'feeds', href: '/feeds', label: '情报流' },
   { key: 'posts', href: '/posts', label: '深度文章' },
   { key: 'tags', href: '/tags', label: '标签' },
@@ -183,7 +193,7 @@ export const SiteHeader: FC<{ active?: NavKey }> = ({ active = 'none' }) => (
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
           <span class="xt-search-text">搜索…</span>
-          <kbd class="xt-kbd xt-search-kbd">⌘K</kbd>
+          <kbd class="xt-kbd xt-search-kbd"><Icon name="command" size={12} />K</kbd>
         </button>
 
         <button type="button" class="xt-icon-btn" data-toggle-theme title="切换明暗主题" aria-label="切换明暗主题">
@@ -249,7 +259,7 @@ export const SiteFooter: FC = () => (
       <a href="https://xfree.cloud" target="_blank" rel="noopener" title="免费额度雷达" class="xt-xfree-pill">
         <span style="font-weight:700">免费额度雷达</span>
         <span style="opacity:.65;font-size:12px">副站 · xfree.cloud</span>
-        <span aria-hidden="true" style="opacity:.65">↗</span>
+        <Icon name="arrow-up-right" size={12} />
       </a>
     </div>
     <div class="container-xt py-10">
@@ -339,8 +349,8 @@ export const CommandPalette: FC = () => (
       <div id="cmd-results" class="cmd-list" />
 
       <div class="cmd-foot">
-        <span>↑↓ 选择 · Enter 打开</span>
-        <span>⌘K / Ctrl+K</span>
+        <span><Icon name="arrow-up" size={11} /><Icon name="arrow-down" size={11} /> 选择 · Enter 打开</span>
+        <span><Icon name="command" size={11} />K / Ctrl+K</span>
       </div>
     </div>
   </div>
@@ -435,7 +445,7 @@ export const FeedbackDrawer: FC = () => (
             <div class="flex items-center gap-2">
               <code id="fb-receipt-code" class="font-mono-xt text-sm font-bold px-2.5 py-1 rounded bg-[var(--surface)] border border-[var(--border)] select-all" />
               <button type="button" id="fb-copy-code" class="xt-btn xt-btn-xs">复制查询码</button>
-              <button type="button" id="fb-open-receipt" class="xt-btn xt-btn-xs xt-btn-primary ml-auto">查看对话 →</button>
+              <button type="button" id="fb-open-receipt" class="xt-btn xt-btn-xs xt-btn-primary ml-auto">查看对话 <Icon name="arrow-right" size={12} /></button>
             </div>
           </div>
         </div>

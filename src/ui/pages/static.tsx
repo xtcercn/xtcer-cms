@@ -6,6 +6,7 @@ import type { FC } from 'hono/jsx'
 import { Document, SiteShell } from '../Layout'
 import type { FileRow } from '../../lib/schema'
 import { SITE_URL } from '../../lib/content'
+import { Icon } from '../icons'
 
 export const AboutPage: FC = () => {
   const schema = {
@@ -45,7 +46,7 @@ export const AboutPage: FC = () => {
           </div>
           <div class="xt-card p-5">
             <h2 class="font-display text-base font-bold mb-1.5">开发者免费资源</h2>
-            <p class="text-sm text-[var(--text-secondary)]">按「完全免费 → 免费额度 → 限时试用」整理云厂商与 AI Token 福利。</p>
+            <p class="text-sm text-[var(--text-secondary)]">按「完全免费 / 免费额度 / 限时试用」整理云厂商与 AI Token 福利。</p>
           </div>
           <div class="xt-card p-5">
             <h2 class="font-display text-base font-bold mb-1.5">原创技术深度</h2>
@@ -158,7 +159,7 @@ export const ContactPage: FC = () => (
 
           <div class="flex flex-wrap items-center gap-3">
             <button type="submit" id="contact-fb-submit" class="xt-btn xt-btn-primary">发送私密消息</button>
-            <button type="button" class="xt-btn" data-open-fb-lookup>已有查询码？查看站长回复 →</button>
+            <button type="button" class="xt-btn" data-open-fb-lookup>已有查询码？查看站长回复 <Icon name="arrow-right" size={12} /></button>
             <span id="contact-fb-status" class="text-xs text-[var(--text-muted)]" role="status" aria-live="polite" />
           </div>
         </form>

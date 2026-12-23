@@ -196,9 +196,9 @@ pages.get('/', async (c) => {
 pages.get('/deals', async (c) => {
   const PAGE_SIZE = 24
   const SORT_HINTS: Record<string, string> = {
-    difficulty: '完全免费 → 免费额度 → 试用，同档内越好领越靠前',
+    difficulty: '完全免费 / 免费额度 / 试用，同档内越好领越靠前',
     price: '按月付人民币折算从低到高排序，按量/模糊价排在末尾',
-    payment: '完全免费 → 微信 → 支付宝 → 银联 → 信用卡 → PayPal',
+    payment: '完全免费优先，其次微信 / 支付宝 / 银联 / 信用卡 / PayPal',
     provider: '按云厂商分组，便于同厂横向比价',
   }
   const VIEWS = ['card', 'table'] as const
@@ -356,13 +356,34 @@ pages.get('/deals', async (c) => {
   const saltReady = resolveSalt(c.env) !== null
   const likesEnabled = !likesRes.degraded && saltReady
 
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: '免费福利 · 云服务免费额度 - XTcer',
-    url: `${SITE_URL}/deals`,
-    numberOfItems: total,
-  }
+  const schema = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: cat ? `${catLabel(cat)}免费资源 - XTcer` : '免费福利 · 云服务免费额度 - XTcer',
+      url: cat ? `${SITE_URL}/deals?cat=${cat}` : `${SITE_URL}/deals`,
+      numberOfItems: total,
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: total,
+        itemListElement: pageItems.slice(0, 20).map((d: any, i: number) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: `${d.provider} ${d.product}`,
+          url: d.url || `${SITE_URL}/deals`,
+        })),
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: '免费福利', item: `${SITE_URL}/deals` },
+        ...(cat ? [{ '@type': 'ListItem', position: 3, name: catLabel(cat), item: `${SITE_URL}/deals?cat=${cat}` }] : []),
+      ],
+    },
+  ]
 
   if (dealsRes.degraded) c.header('X-XTcer-Degraded', '1')
   return c.html(
@@ -550,6 +571,16 @@ pages.get('/posts/:id', async (c) => {
       wordCount,
       keywords: postTags.join(', '),
       inLanguage: 'zh-CN',
+      image: `${SITE_URL}/og-image.svg`,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: '深度文章', item: `${SITE_URL}/posts` },
+        { '@type': 'ListItem', position: 3, name: post.title, item: `${SITE_URL}/posts/${post.id}` },
+      ],
     },
   ]
 
@@ -763,6 +794,7 @@ pages.get('/sitemap.xml', async (c) => {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${staticPaths.map((p) => `  <url><loc>${SITE_URL}/${p.path}</loc><changefreq>${p.freq}</changefreq><priority>${p.prio}</priority></url>`).join('\n')}
 ${TOPIC_LIST.map((t) => `  <url><loc>${SITE_URL}/topics/${t.slug}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`).join('\n')}
+${['compute','ai','api','domain','hosting','storage','database','cdn','container','tunnel','other'].map((cat) => `  <url><loc>${SITE_URL}/deals?cat=${cat}</loc><changefreq>daily</changefreq><priority>0.8</priority></url>`).join('\n')}
 ${tagsRes.data.tags.filter((t) => t.count >= 3).slice(0, 300).map((t) => `  <url><loc>${SITE_URL}/tags/${tagSlug(t.tag)}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`).join('\n')}
 ${postsRes.data.map((p) => `  <url><loc>${SITE_URL}/posts/${xmlEscape(p.id)}</loc><lastmod>${new Date(p.updated_at || p.created_at).toISOString()}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`).join('\n')}
 </urlset>`

@@ -8,6 +8,7 @@ import { SiteShell } from '../Layout'
 import { Pagination, PostCard, type PostCardItem } from '../components'
 import type { CommentRow } from '../../lib/store'
 import { formatDate, sanitizeHtml, SITE_URL, tagSlug } from '../../lib/content'
+import { Icon } from '../icons'
 
 export const PostsArchivePage: FC<{
   posts: PostCardItem[]
@@ -122,6 +123,7 @@ export const PostDetailPage: FC<PostDetailProps> = ({
       title={`${post.title} - XTcer`}
       description={description}
       canonicalPath={`/posts/${post.id}`}
+      ogType="article"
       schema={schemas}
     >
       <div class="read-progress" id="read-progress" aria-hidden="true" />
@@ -298,7 +300,7 @@ export const PostDetailPage: FC<PostDetailProps> = ({
               <section class="mt-12 pt-8 border-t border-[var(--border)]">
                 <div class="flex items-center justify-between mb-4">
                   <h2 class="font-display text-xl font-bold">相关推荐</h2>
-                  <a href="/posts" class="text-xs text-[var(--primary)] hover:underline">更多文章 →</a>
+                  <a href="/posts" class="text-xs text-[var(--primary)] hover:underline">更多文章 <Icon name="arrow-right" size={12} /></a>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                   {relatedPosts.slice(0, 4).map((rp) => (

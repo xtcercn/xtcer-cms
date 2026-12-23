@@ -16,6 +16,7 @@
 import type { FC } from 'hono/jsx'
 import { Document } from '../Layout'
 import { BrandLogo } from '../Brand'
+import { Icon } from '../icons'
 
 export const AdminLoginPage: FC<{ adminBase: string }> = ({ adminBase }) => (
   <Document title="管理登录 - XTcer Command Center" noIndex={true} script="admin">
@@ -48,7 +49,7 @@ export const AdminLoginPage: FC<{ adminBase: string }> = ({ adminBase }) => (
         </form>
 
         <div class="mt-6 pt-4 border-t border-[var(--border)] flex justify-between text-xs text-[var(--text-muted)]">
-          <a href="/" class="hover:text-[var(--text)]">← 返回主站</a>
+          <a href="/" class="hover:text-[var(--text)]"><Icon name="arrow-left" size={13} /> 返回主站</a>
           <a href="/api/health" target="_blank" class="font-mono-xt hover:text-[var(--primary)]">/api/health</a>
         </div>
       </div>
@@ -114,7 +115,7 @@ export const AdminConsolePage: FC<{ adminBase: string; initialTab?: string }> = 
         </nav>
 
         <div class="hidden md:flex flex-col gap-1.5 pt-3 mt-3 border-t border-[var(--border)]">
-          <a href="/" target="_blank" class="xt-btn xt-btn-sm w-full justify-start">查看主站 ↗</a>
+          <a href="/" target="_blank" class="xt-btn xt-btn-sm w-full justify-start">查看主站 <Icon name="arrow-up-right" size={12} /></a>
           <button type="button" id="admin-logout-btn" class="xt-btn xt-btn-sm xt-btn-danger w-full justify-start">退出登录</button>
         </div>
       </aside>

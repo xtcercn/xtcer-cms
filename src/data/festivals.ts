@@ -46,7 +46,7 @@ export const FESTIVALS: Festival[] = [
     start: '11-20',
     end: '12-02',
     accent: '#111418',
-    icon: '🖤',
+    icon: 'heart',
     keywords: ['black friday', 'blackfriday', '黑五', 'bfcm', 'cyber monday', 'cybermonday'],
   },
   {
@@ -56,7 +56,7 @@ export const FESTIVALS: Festival[] = [
     start: '10-20',
     end: '11-13',
     accent: '#ff3a3a',
-    icon: '🛍️',
+    icon: 'bag',
     keywords: ['双11', '双 11', '双十一', '11.11', '11·11', 'singles day'],
   },
   {
@@ -66,7 +66,7 @@ export const FESTIVALS: Festival[] = [
     start: '12-05',
     end: '12-13',
     accent: '#ff6a00',
-    icon: '🎁',
+    icon: 'gift',
     keywords: ['双12', '双 12', '双十二', '12.12', '12·12'],
   },
   {
@@ -76,7 +76,7 @@ export const FESTIVALS: Festival[] = [
     start: '12-14',
     end: '01-05',
     accent: '#0f766e',
-    icon: '🎄',
+    icon: 'tree',
     keywords: ['双旦', '圣诞', 'christmas', 'xmas', '元旦', 'new year', 'newyear', '年终', 'holiday', '跨年'],
   },
   {
@@ -86,7 +86,7 @@ export const FESTIVALS: Festival[] = [
     start: '01-20',
     end: '02-20',
     accent: '#dc2626',
-    icon: '🧧',
+    icon: 'envelope',
     keywords: ['春节', '新春', '新年', '开年', 'lunar new year', 'chinese new year', 'cny', 'spring festival'],
   },
 ]

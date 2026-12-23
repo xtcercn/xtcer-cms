@@ -1415,3 +1415,6 @@ footer .container-xt>div:last-child{padding-top:14px!important;gap:4px 12px!impo
 .xt-mtb{min-height:52px!important}
 .fb-fab{bottom:calc(74px + env(safe-area-inset-bottom,0px))!important;right:12px!important;height:40px!important;z-index:84!important}
 }
+
+/* 统一 SVG 图标：与文字基线对齐 */
+.xt-icon { display: inline-block; vertical-align: -0.125em; flex-shrink: 0; }

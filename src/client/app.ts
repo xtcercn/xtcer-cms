@@ -5,6 +5,20 @@
 
 type ToastType = 'ok' | 'err' | 'info'
 
+// 统一 SVG 图标（与 src/ui/icons.tsx 同款路径，全站不用字符符号）
+const ICON_PATHS: Record<string, string> = {
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  star: '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>',
+  egg: '<path d="M12 22a7 7 0 0 0 7-7c0-4.4-3.6-11-7-13-3.4 2-7 8.6-7 13a7 7 0 0 0 7 7z"/>',
+  'arrow-up-right': '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+}
+const iconSvg = (name: string, size = 14): string =>
+  `<svg class="xt-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ''}</svg>`
+
+
 const readJsonRes = (res: Response): Promise<any> => res.json().catch(() => ({}))
 
 function showToast(message: string, type: ToastType = 'ok', duration = 2800) {
@@ -13,7 +27,7 @@ function showToast(message: string, type: ToastType = 'ok', duration = 2800) {
   const el = document.createElement('div')
   el.className = `xt-toast ${type}`
   const dot = document.createElement('span')
-  dot.textContent = type === 'ok' ? '✓' : type === 'err' ? '✕' : 'ℹ'
+  dot.innerHTML = iconSvg(type === 'ok' ? 'check' : type === 'err' ? 'x' : 'info', 14)
   dot.style.fontWeight = '700'
   dot.style.color = type === 'ok' ? 'var(--green-text)' : type === 'err' ? 'var(--red-text)' : 'var(--primary)'
   const text = document.createElement('span')
@@ -82,7 +96,7 @@ document.addEventListener('click', (e) => {
     copyText(code).then((ok) => {
       const lbl = promo.querySelector('.promo-copy-label')
       if (lbl) {
-        lbl.textContent = ok ? '已复制 ✓' : '复制失败'
+        lbl.innerHTML = ok ? `已复制 ${iconSvg('check', 12)}` : '复制失败'
         setTimeout(() => {
           lbl.textContent = '点击复制'
         }, 1600)
@@ -332,11 +346,11 @@ function paintAccountUI() {
   if (eggStreak && userState.authed) eggStreak.textContent = String(userState.streak)
   if (eggTitle && userState.authed) {
     if (userState.checkedInToday) {
-      if (eggEmoji) eggEmoji.textContent = '🐣'
+      if (eggEmoji) eggEmoji.innerHTML = iconSvg('egg', 18)
       eggTitle.textContent = '今天已开蛋'
       if (eggSub) eggSub.textContent = `已连签 ${userState.streak} 天，明天记得继续保持！`
     } else {
-      if (eggEmoji) eggEmoji.textContent = '🥚'
+      if (eggEmoji) eggEmoji.innerHTML = iconSvg('egg', 18)
       eggTitle.textContent = `${userState.username}，敲一颗今日蛋？`
       if (eggSub) eggSub.textContent = '点击右侧蛋壳立即签到领取今日积分。'
     }
@@ -348,13 +362,13 @@ function paintAccountUI() {
     btn.dataset.fav = String(on)
     btn.setAttribute('aria-pressed', String(on))
     btn.classList.toggle('xt-btn-primary', on)
-    btn.textContent = on ? '★ 已收藏' : '☆ 收藏'
+    btn.innerHTML = `${iconSvg('star', 13)} ${on ? '已收藏' : '收藏'}`
   })
   document.querySelectorAll<HTMLButtonElement>('[data-claim-id]').forEach((btn) => {
     const on = userState.claimed.has(btn.dataset.claimId || '')
     btn.dataset.claimed = String(on)
     btn.classList.toggle('xt-btn-green', on)
-    btn.textContent = on ? '已领 ✓' : '标记已领'
+    btn.innerHTML = on ? `已领 ${iconSvg('check', 12)}` : '标记已领'
     btn.disabled = on
   })
 }
@@ -420,7 +434,7 @@ function initInteractions() {
         userState.points = Number(data.points ?? userState.points)
         userState.streak = Number(data.streak ?? userState.streak)
         const badgeMsg = Array.isArray(data.newBadges) && data.newBadges.length
-          ? ` · 解锁 ${data.newBadges[0].icon}${data.newBadges[0].name}`
+          ? ` · 解锁徽章「${data.newBadges[0].name}」`
           : ''
         showToast(`+${data.awarded} 积分${badgeMsg}`, 'ok')
       } else {
@@ -562,7 +576,7 @@ function initInteractions() {
       if (contactEl) contactEl.value = ''
       if (data?.ticketCode) {
         saveRecentTicket(String(data.ticketCode), message)
-        if (fbStatus) fbStatus.textContent = `感谢反馈！私密查询码：${data.ticketCode}（可点右下角「反馈 → 查回复」查看站长回复）`
+        if (fbStatus) fbStatus.textContent = `感谢反馈！私密查询码：${data.ticketCode}（可点右下角「反馈 / 查回复」查看站长回复）`
       } else if (fbStatus) {
         fbStatus.textContent = '感谢反馈，已收到！'
       }
@@ -999,7 +1013,7 @@ function initClickHotspots() {
     if (el.dataset.favId) return { key: `fav:${el.dataset.favId}`, kind: 'action', label: `收藏 ${el.dataset.favId.slice(0, 8)}`, href: null }
     if (el.dataset.claimId) return { key: `claim:${el.dataset.claimId}`, kind: 'action', label: `标记已领 ${el.dataset.claimId.slice(0, 8)}`, href: null }
     if (el.dataset.copyPromo) return { key: `promo:${el.dataset.copyPromo}`, kind: 'action', label: `复制优惠码 ${el.dataset.copyPromo}`, href: null }
-    if (el.hasAttribute('data-open-search')) return { key: 'cta:search', kind: 'action', label: '全局搜索 ⌘K', href: null }
+    if (el.hasAttribute('data-open-search')) return { key: 'cta:search', kind: 'action', label: '全局搜索 Ctrl+K', href: null }
     if (el.hasAttribute('data-toggle-theme')) return { key: 'cta:theme', kind: 'action', label: '切换明暗主题', href: null }
     if (el.id === 'egg-btn' || el.id === 'account-checkin-btn') return { key: 'cta:checkin', kind: 'action', label: '每日开蛋签到', href: null }
 

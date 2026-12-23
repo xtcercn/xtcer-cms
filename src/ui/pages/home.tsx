@@ -16,6 +16,7 @@ import { DealCard, FeedWireRow, PostCard, type FeedCardItem, type PostCardItem }
 import { catLabel } from '../../lib/deal-categories'
 import { FEED_TYPES, SITE_URL, TOPIC_LIST, feedTypeLabel, feedTypeTone, formatDate, tagSlug } from '../../lib/content'
 import type { LinkRow } from '../../lib/schema'
+import { Icon } from '../icons'
 
 export interface HomePageProps {
   posts: PostCardItem[]
@@ -79,7 +80,7 @@ export const HomePage: FC<HomePageProps> = ({
   // 统计当前首页 16 条最新情报中实际出现的频道，只展示有内容的快速筛选 Tab
   const presentFeedTypes = FEED_TYPES.filter((t) => recentFeeds.some((f) => f.feed_type === t.key))
 
-  const schema = {
+  const schema = [{
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'XTcer',
@@ -88,10 +89,18 @@ export const HomePage: FC<HomePageProps> = ({
     description: '前沿 AI 情报、安全漏洞预警、开发者免费云服务资源与深度技术文章。',
     potentialAction: {
       '@type': 'SearchAction',
-      target: `${SITE_URL}/api/search?q={search_term_string}`,
+      target: `${SITE_URL}/deals?q={search_term_string}`,
       'query-input': 'required name=search_term_string',
     },
-  }
+  }, {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'XTcer',
+    alternateName: '技术探索者',
+    url: SITE_URL,
+    logo: `${SITE_URL}/logo.svg`,
+    sameAs: ['https://github.com/xtccoding', 'https://twitter.com/xt_cer'],
+  }]
 
   return (
     <SiteShell
@@ -99,6 +108,7 @@ export const HomePage: FC<HomePageProps> = ({
       title="XTcer · 技术探索者 — 前沿情报 · 免费云资源 · 深度文章"
       description="XTcer 专注前沿技术洞察：0 元云服务器与免费 AI 额度、实时安全漏洞与 AI 情报流、原创深度技术文章。全栈 Cloudflare Edge 驱动。"
       canonicalPath="/"
+      keywords="免费资源,免费额度,免费API,接码平台,云服务器,AI Token,白嫖,技术情报"
       schema={schema}
       degraded={degraded}
     >
@@ -130,7 +140,7 @@ export const HomePage: FC<HomePageProps> = ({
               {totalTagCount > 0 && <span>{totalTagCount} 标签</span>}
               <span>·</span>
               <a href="/feeds" class="text-[var(--primary)] hover:underline">
-                全部情报 →
+                全部情报 <Icon name="arrow-right" size={12} />
               </a>
             </div>
           </div>
@@ -177,7 +187,7 @@ export const HomePage: FC<HomePageProps> = ({
                   <span class="flex-1 text-left truncate text-[var(--text-muted)]">
                     搜索 {freebieTotal} 个免费福利、{feedCount} 条实时情报、{postCount} 篇深度文章…
                   </span>
-                  <kbd class="xt-kbd">⌘K</kbd>
+                  <kbd class="xt-kbd"><Icon name="command" size={12} />K</kbd>
                 </button>
 
                 {/* Quick Hot-Search Pills */}
@@ -197,7 +207,7 @@ export const HomePage: FC<HomePageProps> = ({
 
                 <div class="flex flex-wrap items-center gap-2.5 mb-6">
                   <a href="/deals" class="xt-btn xt-btn-primary">
-                    浏览全部 {freebieTotal} 个免费福利 →
+                    浏览全部 {freebieTotal} 个免费福利 <Icon name="arrow-right" size={12} />
                   </a>
                   <a href="/feeds" class="xt-btn">
                     进入情报雷达
@@ -236,7 +246,7 @@ export const HomePage: FC<HomePageProps> = ({
                 <div class="xt-card xt-spotlight-card p-5 flex-1 flex flex-col justify-between gap-4">
                   <div>
                     <div class="flex items-center justify-between gap-2 mb-3">
-                      <span class="tone-pill tone-green">今日编辑严选 · ¥0</span>
+                      <span class="tone-pill tone-green">今日编辑严选 · 0元</span>
                       <span class="text-[11px] font-mono-xt text-[var(--text-muted)]">
                         {catLabel(spotlightDeal.category)}
                       </span>
@@ -248,7 +258,7 @@ export const HomePage: FC<HomePageProps> = ({
                           {spotlightDeal.product}
                         </h2>
                       </div>
-                      <span class="font-display text-2xl font-bold text-[var(--green-text)] shrink-0">¥0</span>
+                      <span class="font-display text-2xl font-bold text-[var(--green-text)] shrink-0">0元</span>
                     </div>
                     {(spotlightDeal.config || spotlightDeal.notes) && (
                       <p class="text-xs text-[var(--text-secondary)] leading-relaxed line-clamp-2 mb-3">
@@ -273,7 +283,7 @@ export const HomePage: FC<HomePageProps> = ({
                         rel="noopener noreferrer"
                         class="xt-btn xt-btn-primary xt-btn-sm w-full"
                       >
-                        立即免费领取 ↗
+                        立即免费领取 <Icon name="arrow-up-right" size={12} />
                       </a>
                     )}
                   </div>
@@ -282,7 +292,7 @@ export const HomePage: FC<HomePageProps> = ({
                   {spotlightQuick.length > 0 && (
                     <div class="pt-3 border-t border-[var(--border)] space-y-1.5">
                       <div class="text-[10px] font-mono-xt uppercase tracking-wider text-[var(--text-muted)] mb-1">
-                        同场热门 ¥0 直达
+                        同场热门 0元 直达
                       </div>
                       {spotlightQuick.map((item) => (
                         <a
@@ -299,7 +309,7 @@ export const HomePage: FC<HomePageProps> = ({
                               <div class="text-[11px] text-[var(--text-muted)] truncate">{item.config}</div>
                             )}
                           </div>
-                          <span class="tone-pill tone-green shrink-0">¥0 ↗</span>
+                          <span class="tone-pill tone-green shrink-0">免费 <Icon name="arrow-up-right" size={11} /></span>
                         </a>
                       ))}
                     </div>
@@ -328,7 +338,7 @@ export const HomePage: FC<HomePageProps> = ({
                   </div>
                   <div class="pt-3 border-t border-[var(--border)] flex items-center justify-between gap-2">
                     <a href="/deals" class="xt-btn xt-btn-sm">免费福利</a>
-                    <a href="/feeds" class="xt-btn xt-btn-primary xt-btn-sm">进入情报流 →</a>
+                    <a href="/feeds" class="xt-btn xt-btn-primary xt-btn-sm">进入情报流 <Icon name="arrow-right" size={12} /></a>
                   </div>
                 </div>
               )}
@@ -343,7 +353,7 @@ export const HomePage: FC<HomePageProps> = ({
                     aria-label="敲开今日蛋"
                     title="点击签到开蛋"
                   >
-                    <span id="egg-emoji">🥚</span>
+                    <span id="egg-emoji"><Icon name="egg" size={18} /></span>
                   </button>
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2 mb-0.5">
@@ -363,7 +373,7 @@ export const HomePage: FC<HomePageProps> = ({
                     <span>积分 <strong id="egg-points" class="text-[var(--text)]">—</strong></span>
                     <span>连签 <strong id="egg-streak" class="text-[var(--green-text)]">—</strong> 天</span>
                   </div>
-                  <a href="/account" class="text-[var(--primary)] font-medium hover:underline">个人中心 &amp; 徽章 →</a>
+                  <a href="/account" class="text-[var(--primary)] font-medium hover:underline">个人中心 &amp; 徽章 <Icon name="arrow-right" size={12} /></a>
                 </div>
               </div>
             </div>
@@ -378,7 +388,7 @@ export const HomePage: FC<HomePageProps> = ({
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
               <div>
                 <div class="text-xs font-mono-xt uppercase tracking-wider text-[var(--green-text)] mb-1">
-                  FREEBIES · ¥0 FIRST
+                  FREEBIES · 0元 FIRST
                 </div>
                 <h2 class="font-display text-2xl font-bold tracking-tight">今天能领的免费福利</h2>
               </div>
@@ -399,7 +409,7 @@ export const HomePage: FC<HomePageProps> = ({
                   </button>
                 </div>
                 <a href="/deals" class="xt-btn xt-btn-sm">
-                  全部 {freebieTotal} 个 →
+                  全部 {freebieTotal} 个 <Icon name="arrow-right" size={12} />
                 </a>
               </div>
             </div>
@@ -436,7 +446,7 @@ export const HomePage: FC<HomePageProps> = ({
                     </div>
                     <h2 class="font-display text-2xl font-bold tracking-tight">前沿情报流</h2>
                   </div>
-                  <a href="/feeds" class="xt-btn xt-btn-sm">查看全部 {feedCount} 条 →</a>
+                  <a href="/feeds" class="xt-btn xt-btn-sm">查看全部 {feedCount} 条 <Icon name="arrow-right" size={12} /></a>
                 </div>
 
                 {presentFeedTypes.length > 1 && (
@@ -505,7 +515,7 @@ export const HomePage: FC<HomePageProps> = ({
                         TRENDING TAGS
                       </span>
                       <a href="/tags" class="text-xs text-[var(--primary)] hover:underline">
-                        全部 {totalTagCount || topTags.length} →
+                        全部 {totalTagCount || topTags.length} <Icon name="arrow-right" size={12} />
                       </a>
                     </div>
                     <div class="flex flex-wrap gap-1.5">
@@ -539,7 +549,7 @@ export const HomePage: FC<HomePageProps> = ({
                 </div>
                 <h2 class="font-display text-2xl font-bold tracking-tight">最新深度文章</h2>
               </div>
-              <a href="/posts" class="xt-btn xt-btn-sm">全部 {postCount} 篇 →</a>
+              <a href="/posts" class="xt-btn xt-btn-sm">全部 {postCount} 篇 <Icon name="arrow-right" size={12} /></a>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -581,7 +591,7 @@ export const HomePage: FC<HomePageProps> = ({
                           class="xt-card xt-card-lift p-3.5 flex items-start gap-3 group"
                         >
                           <span class="w-8 h-8 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] flex items-center justify-center text-base shrink-0">
-                            {link.icon || '↗'}
+                            <Icon name="arrow-up-right" size={13} />
                           </span>
                           <div class="min-w-0 flex-1">
                             <div class="text-sm font-semibold text-[var(--text)] group-hover:text-[var(--primary)] truncate">
@@ -613,18 +623,18 @@ export const HomePage: FC<HomePageProps> = ({
                 不错过下一波 0 元云资源与高危漏洞预警
               </h2>
               <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
-                支持 RSS 订阅、全站 ⌘K 毫秒检索，以及账号收藏已领福利清单。
+                支持 RSS 订阅、全站快捷键毫秒检索，以及账号收藏已领福利清单。
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
               <a href="/rss.xml" target="_blank" rel="noopener" class="xt-btn">
-                订阅 RSS ↗
+                订阅 RSS <Icon name="arrow-up-right" size={12} />
               </a>
               <button type="button" class="xt-btn" data-open-search>
-                全局搜索 <kbd class="xt-kbd">⌘K</kbd>
+                全局搜索 <kbd class="xt-kbd"><Icon name="command" size={12} />K</kbd>
               </button>
               <a href="/account" class="xt-btn xt-btn-primary">
-                签到与收藏 →
+                签到与收藏 <Icon name="arrow-right" size={12} />
               </a>
             </div>
           </div>

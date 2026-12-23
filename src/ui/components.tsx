@@ -3,6 +3,7 @@
  * 所有组件纯服务端 Hono JSX，零客户端框架运行时，明暗双主题高对比度。
  */
 import type { FC } from 'hono/jsx'
+import { Icon } from './icons'
 import {
   DIFFICULTY_META,
   PAYMENT_META,
@@ -78,7 +79,7 @@ export const PostCard: FC<{ post: PostCardItem; featured?: boolean }> = ({ post,
           <span>{mins} min read</span>
           {(post.views ?? 0) > 0 && <span>· {post.views} 次浏览</span>}
         </div>
-        <span class="text-[var(--primary)] opacity-80 group-hover:translate-x-0.5 transition-transform">阅读 →</span>
+        <span class="text-[var(--primary)] opacity-80 group-hover:translate-x-0.5 transition-transform">阅读 <Icon name="arrow-right" size={12} /></span>
       </div>
     </a>
   )
@@ -212,7 +213,7 @@ export const FeedCard: FC<{ feed: FeedCardItem }> = ({ feed }) => {
             data-track-label={feed.title.slice(0, 80)}
             class="text-[var(--primary)] hover:underline shrink-0"
           >
-            原文 ↗
+            原文 <Icon name="arrow-up-right" size={12} />
           </a>
         )}
       </div>
@@ -315,7 +316,7 @@ export const DealCard: FC<{
 
         <div class="flex items-baseline gap-1.5 font-display tabular-nums shrink-0 text-right">
           {freebie?.kind === 'full' ? (
-            <span class="text-2xl font-bold text-[var(--green-text)] leading-none">¥0</span>
+            <span class="text-2xl font-bold text-[var(--green-text)] leading-none">0元</span>
           ) : (
             <span class={`text-base font-bold leading-none ${c.reference ? 'text-[var(--text-secondary)]' : 'text-[var(--green-text)]'}`}>
               {deal.price}
@@ -369,14 +370,14 @@ export const DealCard: FC<{
         <div class="space-y-1.5 text-xs leading-relaxed">
           {c.perf && (
             <div class="flex items-start gap-2 text-[var(--text-secondary)]">
-              <span class="font-mono-xt text-[11px] font-semibold text-[var(--primary)] shrink-0 mt-0.5">⚡</span>
+              <Icon name="zap" size={13} class="text-[var(--primary)] shrink-0 mt-0.5" />
               <span>{c.perf}</span>
             </div>
           )}
           {c.pros &&
             c.pros.map((p) => (
               <div class="flex items-start gap-2 text-[var(--text-secondary)]">
-                <span class="text-[var(--green-text)] font-bold shrink-0">✓</span>
+                <Icon name="check" size={13} class="text-[var(--green-text)] shrink-0" />
                 <span>{p}</span>
               </div>
             ))}
@@ -503,7 +504,7 @@ export const DealCard: FC<{
                 data-fav="false"
                 aria-pressed="false"
               >
-                ☆ 收藏
+                <Icon name="star" size={13} /> 收藏
               </button>
               <button
                 type="button"
@@ -526,7 +527,7 @@ export const DealCard: FC<{
           )}
           {c.tutorialUrl && (
             <a href={c.tutorialUrl} class="text-xs text-[var(--primary)] font-medium hover:underline">
-              教程 →
+              教程 <Icon name="arrow-right" size={12} />
             </a>
           )}
         </div>
@@ -541,7 +542,7 @@ export const DealCard: FC<{
             data-track-label={`${deal.provider} · ${deal.product}`.slice(0, 80)}
             class={`xt-btn xt-btn-xs shrink-0 ${freebie?.isFree ? 'xt-btn-green' : 'xt-btn-primary'}`}
           >
-            {freebie?.isFree ? '去领取 →' : '直达 ↗'}
+            {freebie?.isFree ? <>去领取 <Icon name="arrow-right" size={12} /></> : <>直达 <Icon name="arrow-up-right" size={12} /></>}
           </a>
         )}
       </div>
@@ -587,7 +588,7 @@ export const DealsTable: FC<{
                     rel="nofollow"
                   >
                     {col.label}
-                    <span>{sort === col.key ? '▾' : '↕'}</span>
+                    <Icon name={sort === col.key ? 'chevron-down' : 'chevrons-up-down'} size={12} />
                   </a>
                 ) : (
                   col.label
@@ -630,7 +631,7 @@ export const DealsTable: FC<{
               <td class="px-3.5 py-2.5 text-right whitespace-nowrap">
                 {deal.url && (
                   <a href={deal.url} target="_blank" rel="noopener noreferrer" class="xt-btn xt-btn-xs">
-                    直达 ↗
+                    直达 <Icon name="arrow-up-right" size={12} />
                   </a>
                 )}
               </td>
@@ -680,7 +681,7 @@ export const Pagination: FC<{
           class={`xt-btn xt-btn-sm${page <= 1 ? ' opacity-40 pointer-events-none' : ''}`}
           rel="prev"
         >
-          ‹ 上一页
+          <Icon name="chevron-left" size={13} /> 上一页
         </a>
         {seq.map((n) =>
           n === 'gap' ? (
@@ -701,7 +702,7 @@ export const Pagination: FC<{
           class={`xt-btn xt-btn-sm${page >= totalPages ? ' opacity-40 pointer-events-none' : ''}`}
           rel="next"
         >
-          下一页 ›
+          下一页 <Icon name="chevron-right" size={13} />
         </a>
       </div>
     </nav>
@@ -725,14 +726,14 @@ export const FestivalBanner: FC = () => {
       style={`background:linear-gradient(100deg, ${fest.accent}, color-mix(in srgb, ${fest.accent} 65%, #111827))`}
     >
       <div class="flex items-center gap-3 min-w-0">
-        <span class="text-xl leading-none shrink-0">{fest.icon}</span>
+        <Icon name={fest.icon} size={20} class="shrink-0" />
         <div class="min-w-0">
           <div class="font-display font-bold text-sm sm:text-base">{fest.label}</div>
           <div class="text-xs opacity-85 truncate">{fest.slogan}</div>
         </div>
       </div>
       <span class="shrink-0 text-xs font-semibold px-3 py-1 rounded-full bg-white/15 backdrop-blur">
-        {isLive ? '进行中 · 看专区 →' : `还有 ${days} 天`}
+        {isLive ? <>进行中 · 看专区 <Icon name="arrow-right" size={12} /></> : `还有 ${days} 天`}
       </span>
     </a>
   )

@@ -154,7 +154,7 @@ app.notFound((c) => {
       <div class="container-xt py-20 text-center max-w-lg">
         <div class="font-display text-6xl font-bold text-[var(--primary)] mb-3">404</div>
         <h1 class="font-display text-2xl font-bold mb-2">页面不存在或已迁移</h1>
-        <p class="text-sm text-[var(--text-secondary)] mb-6">可以试试按 ⌘K 全局搜索，或直接回到首页浏览最新情报与福利。</p>
+        <p class="text-sm text-[var(--text-secondary)] mb-6">可以试试按 Ctrl+K 全局搜索，或直接回到首页浏览最新情报与福利。</p>
         <div class="flex justify-center gap-2.5">
           <a href="/" class="xt-btn xt-btn-primary">返回首页</a>
           <a href="/deals" class="xt-btn">浏览免费福利</a>

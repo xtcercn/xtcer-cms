@@ -1,3 +1,17 @@
+
+// 统一 SVG 图标（与 src/ui/icons.tsx 同款路径，全站不用字符符号）
+const ICON_PATHS: Record<string, string> = {
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  star: '<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>',
+  egg: '<path d="M12 22a7 7 0 0 0 7-7c0-4.4-3.6-11-7-13-3.4 2-7 8.6-7 13a7 7 0 0 0 7 7z"/>',
+  'arrow-up-right': '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+}
+const iconSvg = (name: string, size = 14): string =>
+  `<svg class="xt-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ''}</svg>`
+
 /**
  * XTcer Command Center — 全栈运维与内容管理控制台客户端（零重型前端框架，极速响应）。
  * 覆盖 10 大模块：态势运维总览、文章工作室(分屏Markdown+AI)、福利管理、情报管理、
@@ -216,7 +230,7 @@ if (consoleRoot) {
         <div class="xt-card p-4">
           <div class="text-xs text-[var(--text-muted)]">D1 连通与延迟</div>
           <div class="font-display text-2xl font-bold mt-1 ${s.d1.ok ? 'text-[var(--green-text)]' : 'text-[var(--red-text)]'}">${s.d1.ok ? `${s.d1.latencyMs}ms` : '异常'}</div>
-          <div class="text-[11px] font-mono-xt text-[var(--text-muted)] mt-1">${s.d1.tagIndexReady ? '标签索引就绪 ✓' : '待回填标签索引'}</div>
+          <div class="text-[11px] font-mono-xt text-[var(--text-muted)] mt-1">${s.d1.tagIndexReady ? '标签索引就绪' : '待回填标签索引'}</div>
         </div>
         <div class="xt-card p-4">
           <div class="text-xs text-[var(--text-muted)]">文章总数</div>
@@ -955,7 +969,7 @@ if (consoleRoot) {
               .map(
                 (l) => `
               <tr class="hover:bg-[var(--surface-hover)]">
-                <td class="px-3 py-2 font-medium">${esc(l.icon || '🔗')} ${esc(l.title)}</td>
+                <td class="px-3 py-2 font-medium">${iconSvg('link', 13)} ${esc(l.title)}</td>
                 <td class="px-3 py-2"><span class="tone-pill tone-muted">${esc(l.category)}</span></td>
                 <td class="px-3 py-2 font-mono-xt text-xs text-[var(--text-muted)] max-w-xs truncate">${esc(l.url)}</td>
                 <td class="px-3 py-2 text-right">
@@ -1047,7 +1061,7 @@ if (consoleRoot) {
                   <div>
                     <strong class="text-[var(--text)]">${esc(c.author)}</strong>
                     <span class="text-[var(--text-muted)] font-mono-xt ml-2">${fmtTime(c.created_at)}</span>
-                    <a href="/posts/${esc(c.post_id)}#comments" target="_blank" class="text-[var(--primary)] ml-2 hover:underline">查看文章 ↗</a>
+                    <a href="/posts/${esc(c.post_id)}#comments" target="_blank" class="text-[var(--primary)] ml-2 hover:underline">查看文章</a>
                   </div>
                   <span class="tone-pill ${c.status === 'visible' ? 'tone-green' : 'tone-amber'}">${esc(c.status)}</span>
                 </div>
@@ -1725,7 +1739,7 @@ if (consoleRoot) {
               </div>
             </div>
             <div class="flex items-center justify-between mt-2.5 text-[11px] text-[var(--text-muted)]">
-              <span>低热 → 高热</span>
+              <span>低热 / 高热</span>
               <div class="flex items-center gap-1.5">
                 <span class="w-3 h-3 rounded-sm inline-block" style="background:rgba(59,130,246,0.45)"></span>
                 <span class="w-3 h-3 rounded-sm inline-block" style="background:rgba(6,182,212,0.68)"></span>

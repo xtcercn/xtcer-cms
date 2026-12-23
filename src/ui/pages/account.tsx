@@ -8,6 +8,7 @@ import type { AccountOverview } from '../../lib/accounts'
 import { categoryLabel, type PrivateTicket } from '../../lib/engagement'
 import { BADGES, PLAY_MODULES, checkinPoints } from '../../data/gamification'
 import { shiftDay, siteDay } from '../../lib/http'
+import { Icon } from '../icons'
 
 export const AuthPage: FC<{ mode: 'login' | 'register'; next: string }> = ({ mode, next }) => (
   <SiteShell
@@ -94,7 +95,7 @@ export const AccountPage: FC<{
           <section class="md:col-span-5 xt-card p-5 flex flex-col justify-between" id="checkin">
             <div>
               <div class="flex items-center justify-between mb-2">
-                <h2 class="font-display text-lg font-bold">🥚 每日开蛋</h2>
+                <h2 class="font-display text-lg font-bold"><Icon name="egg" size={18} /> 每日开蛋</h2>
                 <span class="tone-pill tone-amber">{overview.checkedInToday ? '今日已完成' : `连签第 ${nextStreak} 天`}</span>
               </div>
               <p class="text-xs text-[var(--text-secondary)] leading-relaxed mb-4">
@@ -107,7 +108,7 @@ export const AccountPage: FC<{
               class={`xt-btn w-full ${overview.checkedInToday ? '' : 'xt-btn-primary'}`}
               disabled={overview.checkedInToday}
             >
-              {overview.checkedInToday ? '今天已开蛋 ✓' : `敲开今日蛋 · +${nextAward} 积分`}
+              {overview.checkedInToday ? <>今天已开蛋 <Icon name="check" size={13} /></> : `敲开今日蛋 · +${nextAward} 积分`}
             </button>
           </section>
 
@@ -127,7 +128,7 @@ export const AccountPage: FC<{
                   }`}
                 >
                   <div class="text-[11px] font-mono-xt">{d.day.slice(8)}</div>
-                  <div class="text-sm leading-tight mt-0.5">{d.checked ? '🥚' : '·'}</div>
+                  <div class="text-sm leading-tight mt-0.5">{d.checked ? <Icon name="egg" size={14} /> : '·'}</div>
                 </div>
               ))}
             </div>
@@ -146,7 +147,7 @@ export const AccountPage: FC<{
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {autoBadges.map((b) => (
                 <div class={`p-3 rounded-[var(--radius-sm)] border flex items-center gap-3 ${owned.has(b.id) ? 'bg-[var(--bg-subtle)] border-[var(--green-border)]' : 'bg-[var(--bg-subtle)] border-[var(--border)] opacity-65'}`}>
-                  <span class="text-xl">{b.icon}</span>
+                  <Icon name={b.icon} size={20} />
                   <div class="flex-1 min-w-0">
                     <div class="text-sm font-semibold">{b.name}</div>
                     <div class="text-xs text-[var(--text-muted)]">{b.desc}</div>
@@ -164,7 +165,7 @@ export const AccountPage: FC<{
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {shopBadges.map((b) => (
                 <div class={`p-3 rounded-[var(--radius-sm)] border flex items-center gap-3 ${owned.has(b.id) ? 'bg-[var(--bg-subtle)] border-[var(--green-border)]' : 'bg-[var(--bg-subtle)] border-[var(--border)]'}`}>
-                  <span class="text-xl">{b.icon}</span>
+                  <Icon name={b.icon} size={20} />
                   <div class="flex-1 min-w-0">
                     <div class="text-sm font-semibold">{b.name}</div>
                     <div class="text-xs text-[var(--text-muted)]">{b.desc}</div>
@@ -303,11 +304,11 @@ export const AccountPage: FC<{
             {PLAY_MODULES.map((m) => (
               <div class={`p-3 rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--bg-subtle)] flex items-center justify-between gap-2 ${m.status === 'planned' ? 'opacity-65' : ''}`}>
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold">{m.icon} {m.name}</div>
+                  <div class="text-sm font-semibold"><Icon name={m.icon} size={15} /> {m.name}</div>
                   <div class="text-xs text-[var(--text-muted)]">{m.desc}</div>
                 </div>
                 {m.status === 'live' && m.href ? (
-                  <a href={m.href} class="text-xs text-[var(--primary)] font-medium shrink-0">进入 →</a>
+                  <a href={m.href} class="text-xs text-[var(--primary)] font-medium shrink-0">进入 <Icon name="arrow-right" size={12} /></a>
                 ) : (
                   <span class="tone-pill tone-muted shrink-0">筹备中</span>
                 )}
