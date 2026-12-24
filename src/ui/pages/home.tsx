@@ -388,7 +388,7 @@ export const HomePage: FC<HomePageProps> = ({
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
               <div>
                 <div class="text-xs font-mono-xt uppercase tracking-wider text-[var(--green-text)] mb-1">
-                  FREEBIES · FREE FIRST
+                  免费优先 · FREE FIRST
                 </div>
                 <h2 class="font-display text-2xl font-bold tracking-tight">今天能领的免费福利</h2>
               </div>

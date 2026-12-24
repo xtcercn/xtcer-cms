@@ -251,7 +251,9 @@ export async function withEdgeCache(
   const headers = new Headers(res.headers)
   const isDegraded = headers.get('X-XTcer-Degraded') === '1'
 
-  if ((isDegraded || res.status >= 500) && staleBuildFallback && staleBuildFallback.status === 200) {
+  // 降级 200 仍是新版 UI（部分数据缺失、no-store 不入缓存），直接返回；
+  // 只有 5xx 才回退旧 build 副本，避免 D1 抖动时旧 UI 长时间粘住不切新版。
+  if (res.status >= 500 && staleBuildFallback && staleBuildFallback.status === 200) {
     const fbHeaders = new Headers(staleBuildFallback.headers)
     fbHeaders.delete('X-XTcer-Fresh-Until')
     fbHeaders.set('X-XTcer-Cache', 'STALE-FALLBACK')

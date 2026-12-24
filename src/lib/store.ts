@@ -13,7 +13,7 @@ import { and, asc, desc, eq, getTableColumns, gte, inArray, like, ne, or, sql } 
 import type { Env } from '../types'
 import { getD1, getDb, jsonText, nowIso, parseJson } from './db'
 import { invalidateMemory, memoize } from './cache'
-import { normalizeTagKey } from './content'
+import { normalizeTagKey, stripMarkdown } from './content'
 import * as s from './schema'
 
 const db = (env?: Env) => getDb(env)
@@ -588,14 +588,23 @@ export async function listDeals(
     }
     if (opts.category) where.push(eq(s.deals.category, opts.category))
     if (opts.region) where.push(eq(s.deals.region, opts.region))
-    return db(env)
+    const rows = await db(env)
       .select()
       .from(s.deals)
       .where(and(...where))
       .orderBy(sql`${s.deals.price_cny} IS NULL`, asc(s.deals.price_cny))
-      .limit(2000)
+      .limit(5000)
+    // 采集数据里 provider/product/notes 常带 markdown 加粗标记，展示层统一剥离
+    return rows.map((r) => ({
+      ...r,
+      provider: stripMarkdown(r.provider),
+      product: stripMarkdown(r.product),
+      notes: r.notes ? stripMarkdown(r.notes) : r.notes,
+      config: r.config ? stripMarkdown(r.config) : r.config,
+    }))
   }
-  return isDefaultPublic ? memoize('deals:active', 90_000, loader) : loader()
+  // 全量 deals 一次约 2,000+ 行读，L1 缓存 10 分钟摊薄 D1 行读（边缘缓存另有 5 分钟新鲜期）
+  return isDefaultPublic ? memoize('deals:active', 600_000, loader) : loader()
 }
 
 export async function listAllDeals(env?: Env) {

@@ -25,7 +25,7 @@ import {
 const cleanText = (t?: string | null) => String(t || '').replace(/\*\*/g, '')
 
 export const PriceFree: FC<{ size?: 'sm' | 'md' | 'lg' }> = ({ size = 'md' }) => (
-  <span class={`price-free${size !== 'md' ? ` price-free-${size}` : ''}`} aria-label="0元，完全免费">
+  <span class={`price-free${size !== 'md' ? ` price-free-${size}` : ''}`} aria-label="0元">
     <span class="pf-num">0</span>
     <span class="pf-unit">元</span>
   </span>
